@@ -233,7 +233,7 @@
         }
         .lang-btn:hover { border-color: var(--primary); }
         .mobile-menu-btn { display: none; background: none; border: none; color: var(--fg); cursor: pointer; padding: 8px; font-size: 24px; }
-        @media (max-width: 768px) { .nav { display: none; } .mobile-menu-btn { display: flex; } }
+        @media (max-width: 768px) { .nav { display: none; } .mobile-menu-btn { display: flex; } .nav.mobile-open { display: block; position: fixed; top: 76px; left: 16px; right: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem; padding: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.2); z-index: 60; } .nav.mobile-open ul { flex-direction: column; gap: 18px; } }
 
         /* ============ HERO ============ */
         .hero {
@@ -634,7 +634,7 @@ background: linear-gradient(135deg, #b86a7f, #e3a5b2);
             font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; transition: all 0.2s;
             pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
-        @media (max-width: 768px) { .dock { display: none; } }
+        @media (max-width: 768px) { .dock { max-width: calc(100vw - 24px); } .dock-item { padding: 8px 10px; } }
 
         /* RTL adjustments */
         [dir="rtl"] .timeline { padding-left: 0; padding-right: 40px; }
@@ -1187,12 +1187,12 @@ background: linear-gradient(135deg, #b86a7f, #e3a5b2);
 
     <!-- FLOATING DOCK -->
     <div class="dock glass-panel" id="dock">
-        <div class="dock-item" onclick="scrollTo('hero')"><span class="dock-label">Home</span><span class="dock-icon"><i class="fas fa-home"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('about')"><span class="dock-label">About</span><span class="dock-icon"><i class="fas fa-user"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('services')"><span class="dock-label">Services</span><span class="dock-icon"><i class="fas fa-briefcase"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('projects')"><span class="dock-label">Projects</span><span class="dock-icon"><i class="fas fa-folder"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('skills')"><span class="dock-label">Skills</span><span class="dock-icon"><i class="fas fa-code"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('contact')"><span class="dock-label">Contact</span><span class="dock-icon"><i class="fas fa-envelope"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('hero')"><span class="dock-label">Home</span><span class="dock-icon"><i class="fas fa-home"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('about')"><span class="dock-label">About</span><span class="dock-icon"><i class="fas fa-user"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('services')"><span class="dock-label">Services</span><span class="dock-icon"><i class="fas fa-briefcase"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('projects')"><span class="dock-label">Projects</span><span class="dock-icon"><i class="fas fa-folder"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('skills')"><span class="dock-label">Skills</span><span class="dock-icon"><i class="fas fa-code"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('contact')"><span class="dock-label">Contact</span><span class="dock-icon"><i class="fas fa-envelope"></i></span></div>
     </div>
 
     <!-- PROJECT MODAL -->
@@ -1277,7 +1277,7 @@ background: linear-gradient(135deg, #b86a7f, #e3a5b2);
         }
 
         // Scroll to section
-        function scrollTo(id) {
+        function scrollToSection(id) {
             document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
