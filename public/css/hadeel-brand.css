@@ -1,0 +1,123 @@
+@font-face {
+    font-family: '29LT Riwaya';
+    src: url('../fonts/riwaya/29LT-Riwaya-Regular.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+:root {
+    --brand-beige: #f2efe9;
+    --brand-primary: #9f576f;
+    --brand-detail: #b96d88;
+    /* A slightly deeper version for small type on beige (contrast/readability). */
+    --brand-ink: #975269;
+    --brand-font: '29LT Riwaya', 'Thmanyah Sans', system-ui, sans-serif;
+}
+:root:not([data-theme="dark"]), :root[data-theme="light"] {
+    --bg: var(--brand-beige);
+    --fg: var(--brand-ink);
+    --card: #fcfaf6;
+    --card-fg: var(--brand-ink);
+    --primary: var(--brand-primary);
+    --primary-rgb: 159, 87, 111;
+    --muted: #f2efe9;
+    --muted-fg: var(--brand-ink);
+    --border: rgba(185,109,136,.27);
+    --glass-bg: rgba(242,239,233,.88);
+    --glass-border: rgba(185,109,136,.28);
+    --shadow-sm: 0 2px 8px rgba(159,87,111,.06);
+    --shadow-md: 0 22px 48px -30px rgba(159,87,111,.35);
+    --bg-primary: var(--brand-beige);
+    --bg-card: #fcfaf6;
+    --bg-input: #fcfaf6;
+    --bg-sidebar: var(--brand-beige);
+    --text-primary: var(--brand-ink);
+    --text-secondary: var(--brand-ink);
+    --text-muted: var(--brand-ink);
+    --accent: var(--brand-primary);
+    --accent-hover: #82445b;
+    --accent-soft: rgba(159,87,111,.10);
+}
+:root[data-theme="dark"] {
+    /* Warm charcoal surfaces; the original rose palette is reserved for accents. */
+    --night-base: #171517;
+    --night-card: #221f22;
+    --night-deep: #2d282c;
+    --bg: var(--night-base);
+    --fg: var(--brand-beige);
+    --card: var(--night-card);
+    --card-fg: var(--brand-beige);
+    --primary: var(--brand-beige);
+    --primary-rgb: 185,109,136;
+    --muted: var(--night-deep);
+    --muted-fg: var(--brand-beige);
+    --border: rgba(185,109,136,.24);
+    --bg-primary: var(--night-base);
+    --bg-card: var(--night-card);
+    --bg-input: var(--night-deep);
+    --bg-sidebar: var(--night-card);
+    --text-primary: var(--brand-beige);
+    --text-secondary: var(--brand-beige);
+    --text-muted: var(--brand-beige);
+    --accent: var(--brand-beige);
+    --accent-hover: var(--brand-beige);
+    --accent-soft: rgba(185,109,136,.12);
+    --glass-bg: var(--night-card);
+    --glass-border: rgba(185,109,136,.28);
+    --shadow-sm: 0 2px 10px rgba(0,0,0,.09);
+    --shadow-md: 0 24px 54px -30px rgba(0,0,0,.3);
+}
+/* Apply Riwaya to Arabic headings; keep the existing body font and page layout. */
+html[dir="rtl"] :is(.hero-name,.section-title,.contact-title,.hero-portrait-name,.page-hero h1,.logo-name,.modal-title,.service-title,.project-title,.timeline-title,.edu-title,.cert-title,.skills-card-title,.sidebar-brand h2,.login-header h1,.ig h1,.ig h2,.studio h1,.studio h2) { font-family: var(--brand-font); font-weight: 400; }
+html[dir="rtl"] :is(.hero-name,.section-title,.contact-title,.page-hero h1,.logo-name,.modal-title) { font-weight: 700; font-synthesis: weight; }
+.hero-title { font-size: clamp(1.28rem,2.25vw,1.75rem); font-weight: 700; line-height: 1.5; }
+.hero-name { display: block; max-width: 100%; font-size: clamp(3.4rem,6.2vw,5.8rem); font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+html[dir="rtl"] .hero-name { line-height: 1.2; letter-spacing: 0; }
+.hero-desc { font-size: clamp(1.03rem,1.45vw,1.14rem); }
+@media(max-width: 768px) {
+    .hero-name { font-size: clamp(2.8rem,10.8vw,4.7rem); }
+    .hero-title { font-size: 1.28rem; }
+    .hero-desc { font-size: 1.03rem; }
+}
+[data-theme="light"] :is(.hero-name-light,.text-gradient-primary,.page-hero h1 .name) { background: none; color: var(--brand-primary); -webkit-text-fill-color: var(--brand-primary); }
+[data-theme="light"] :is(.section-title,.contact-title,.page-hero h1,.logo-name,.topbar-title,.service-title,.timeline-title,.edu-title,.cert-title,.skills-card-title,.modal-title) { color: var(--brand-primary); }
+[data-theme="light"] .hero { background: var(--brand-beige); }
+[data-theme="light"] .hero-right::before { background: radial-gradient(closest-side, rgba(185,109,136,.13), transparent 72%); }
+[data-theme="light"] .section--tint { background: var(--brand-beige); border-color: var(--border); }
+[data-theme="light"] :is(.header-inner,.glass-panel) { border-color: var(--glass-border); }
+[data-theme="light"] :is(.service-icon,.stat-icon,.edu-icon,.cert-icon) { color: var(--brand-primary); background: rgba(185,109,136,.12); border-color: rgba(185,109,136,.24); }
+[data-theme="light"] .skill-bar-fill { background: var(--brand-detail); box-shadow: none; }
+[data-theme="light"] :is(.btn-primary,.filter-btn.active) { background: var(--brand-primary); background-image: none; color: #fff; }
+[data-theme="light"] .btn-outline { background: transparent; border-color: var(--brand-detail); color: var(--brand-ink); }
+[data-theme="light"] .btn-outline:hover { background: rgba(185,109,136,.10); }
+[data-theme="light"] .page-hero::before { background-image: radial-gradient(circle, rgba(185,109,136,.22) 1px, transparent 1px); opacity: .5; }
+[data-theme="light"] .project-card:not(.no-image) .project-tag { color: var(--brand-beige); background: rgba(159,87,111,.28); border-color: rgba(185,109,136,.6); }
+[data-theme="light"] .project-card.no-image .project-tag { color: var(--brand-ink); }
+/* A true dark theme with restrained brand-colored accents. */
+[data-theme="dark"] body { background-color: var(--bg); background-image: none; }
+[data-theme="dark"] .hero { background: var(--bg); }
+[data-theme="dark"] .section--tint { background: var(--bg); border-color: var(--border); }
+[data-theme="dark"] .hero-right::before { background: radial-gradient(closest-side,rgba(159,87,111,.12),transparent 72%); }
+[data-theme="dark"] :is(.hero-name-dark,.text-gradient-primary,.page-hero h1 .name) { background: none; color: var(--primary); -webkit-text-fill-color: var(--primary); }
+[data-theme="dark"] :is(.section-title,.contact-title,.page-hero h1,.logo-name,.topbar-title,.service-title,.timeline-title,.edu-title,.cert-title,.skills-card-title,.modal-title) { color: var(--primary); }
+[data-theme="dark"] :is(.header-inner,.glass-panel) { border-color: var(--glass-border); }
+[data-theme="dark"] :is(.service-icon,.stat-icon,.edu-icon,.cert-icon) { color: var(--brand-detail); background: rgba(185,109,136,.10); border-color: var(--border); }
+[data-theme="dark"] :is(.btn-primary,.filter-btn.active) { background: var(--brand-detail); background-image: none; border-color: var(--brand-detail); color: var(--night-base); }
+[data-theme="dark"] .btn-outline { background: transparent; border-color: var(--brand-detail); color: var(--brand-beige); }
+[data-theme="dark"] .btn-outline:hover { background: var(--night-deep); }
+[data-theme="dark"] :is(.btn-primary,.filter-btn.active):hover { background: var(--brand-beige); border-color: var(--brand-beige); color: var(--night-base); }
+[data-theme="dark"] :is(.section-title,.contact-title,.page-hero h1) { color: var(--brand-detail); }
+[data-theme="dark"] .skill-bar-fill { background: var(--brand-detail); box-shadow: none; }
+[data-theme="dark"] .page-hero::before { background-image: radial-gradient(circle,rgba(185,109,136,.22) 1px,transparent 1px); opacity: .5; }
+[data-theme="dark"] .project-card:not(.no-image) .project-tag { color: var(--brand-beige); background: rgba(159,87,111,.28); border-color: rgba(185,109,136,.6); }
+[data-theme="dark"] .project-card.no-image .project-tag { color: var(--primary); }
+/* The supplied SVG is transparent. Never put a colored tile behind the mark. */
+.logo-icon { width: 45px; height: 51px; min-width: 45px; flex-shrink: 0; padding: 0 !important; background: transparent !important; border: 0; box-shadow: none; border-radius: 0; }
+.logo-icon img { display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+.sidebar-brand h2 { display: flex; align-items: center; gap: 12px; color: var(--accent); }
+.brand-dove { width: 38px; height: 44px; object-fit: contain; flex-shrink:0; background: transparent !important; border: 0; padding: 0; border-radius: 0; box-shadow: none; }
+[data-theme="dark"] :is(.logo-icon img,.sidebar-brand .brand-dove) { content: url('../brand/hadeel-dove-dark.svg?v=5'); }
+.login-header .brand-dove { width: 73px; height: 85px; margin-bottom: 16px; }
+@media(max-width: 600px) { .logo-icon { width: 38px; height: 44px; min-width: 38px; } }
+.sidebar-nav a.active { border-color: var(--brand-detail); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-detail); outline-offset: 3px; }

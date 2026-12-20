@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    'instagram' => [
+        'app_id' => env('INSTAGRAM_APP_ID'),
+        'app_secret' => env('INSTAGRAM_APP_SECRET'),
+        'webhook_secret' => env('INSTAGRAM_WEBHOOK_SECRET'),
+        'verify_token' => env('INSTAGRAM_VERIFY_TOKEN'),
+        'redirect_uri' => env('INSTAGRAM_REDIRECT_URI'),
+        'version' => env('INSTAGRAM_API_VERSION', 'v27.0'),
+    ],
+
+    'content_studio' => [
+        'gemini_key' => env('CONTENT_STUDIO_GEMINI_KEY'),
+        'gemini_model' => env('CONTENT_STUDIO_GEMINI_MODEL', 'gemini-3.1-flash-lite'),
+    ],
+
 ];

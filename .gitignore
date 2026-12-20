@@ -20,6 +20,15 @@
 /storage/pail
 /vendor
 /deploy/
+/deploy-flat/
+deploy.ps1
+/diag*.php
+/check_*.php
+/apply_uploads.php
+/fix_storage.php
+/jsonld-*.txt
+/sitemap-live.xml
+/public/uploads
 Homestead.json
 Homestead.yaml
 Thumbs.db

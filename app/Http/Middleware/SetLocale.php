@@ -17,7 +17,10 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Session::has('locale')) {
+        if ($request->is('en') || $request->is('en/*')) {
+            App::setLocale('en');
+            Session::put('locale', 'en');
+        } elseif (Session::has('locale')) {
             App::setLocale(Session::get('locale'));
         } else {
             // Default to Arabic for this portfolio

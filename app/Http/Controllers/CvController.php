@@ -33,6 +33,11 @@ class CvController extends Controller
         $projects = Project::where('is_visible', true)->get();
 
         $phpWord = new PhpWord();
+        $tmpDir = storage_path('app/private/cv');
+        if (!is_dir($tmpDir)) {
+            mkdir($tmpDir, 0755, true);
+        }
+        \PhpOffice\PhpWord\Settings::setTempDir($tmpDir);
         \PhpOffice\PhpWord\Settings::setDefaultRtl($ar);
         $phpWord->setDefaultFontName('Arial');
         $phpWord->setDefaultFontSize(10.5);
@@ -137,7 +142,8 @@ class CvController extends Controller
             }
         }
 
-        $file = tempnam(sys_get_temp_dir(), 'cv') . '.docx';
+        $dir = storage_path('app/private/cv');
+        $file = $dir . '/cv_' . bin2hex(random_bytes(6)) . '.docx';
         IOFactory::createWriter($phpWord, 'Word2007')->save($file);
 
         return response()

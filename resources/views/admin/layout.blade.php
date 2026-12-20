@@ -530,17 +530,27 @@
             }
         }
     </style>
-    <script>try { document.documentElement.dataset.theme = localStorage.getItem('admin-theme') || 'dark'; } catch (e) {}</script>
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('admin-theme-v3') || 'light'; } catch (e) {}</script>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <h2><span>P</span>{{ __('admin_panel') }}</h2>
+            <h2><img class="brand-dove" src="{{ asset('brand/hadeel-dove.svg') }}" alt="" width="38" height="44">{{ __('admin_panel') }}</h2>
         </div>
 
         <nav class="sidebar-nav">
+            <a href="{{ route('admin.content-studio.index') }}" class="{{ request()->routeIs('admin.content-studio.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14Z"/></svg>
+                {{ app()->getLocale() === 'ar' ? 'استوديو المحتوى' : 'Content Studio' }}
+            </a>
+            <a href="{{ route('admin.instagram.index') }}" class="{{ request()->routeIs('admin.instagram.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>
+                {{ app()->getLocale() === 'ar' ? 'أتمتة إنستغرام' : 'Instagram Automation' }}
+            </a>
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                 {{ __('admin_dashboard') }}
@@ -581,6 +591,11 @@
             <a href="{{ route('admin.texts.index') }}" class="{{ request()->routeIs('admin.texts.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
                 {{ __('admin_site_texts') }}
+            </a>
+
+            <a href="{{ route('admin.stats.index') }}" class="{{ request()->routeIs('admin.stats.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                {{ __('admin_stats') }}
             </a>
 
             <a href="{{ route('admin.messages.index') }}" class="{{ request()->routeIs('admin.messages.*') ? 'active' : '' }}">
@@ -659,7 +674,7 @@
 
         function setAdminTheme(t) {
             document.documentElement.dataset.theme = t;
-            try { localStorage.setItem('admin-theme', t); } catch (e) {}
+            try { localStorage.setItem('admin-theme-v3', t); } catch (e) {}
             document.getElementById('themeToggle').innerHTML = t === 'light' ? ICON_MOON : ICON_SUN;
         }
 
@@ -667,8 +682,70 @@
             setAdminTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
         }
 
+        // Compress large images in the browser before sending them to the server.
+        // PDFs are intentionally left untouched.
+        function compressAdminImage(file) {
+            if (!file.type.startsWith('image/') || file.size <= 900 * 1024) {
+                return Promise.resolve(file);
+            }
+
+            return new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const image = new Image();
+                    image.onload = () => {
+                        const maxWidth = 1800;
+                        const maxHeight = 1400;
+                        const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(blob => {
+                            if (!blob || blob.size >= file.size) {
+                                resolve(file);
+                                return;
+                            }
+                            const name = file.name.replace(/\.[^.]+$/, '') + '.webp';
+                            resolve(new File([blob], name, { type: 'image/webp', lastModified: Date.now() }));
+                        }, 'image/webp', 0.82);
+                    };
+                    image.onerror = () => resolve(file);
+                    image.src = reader.result;
+                };
+                reader.onerror = () => resolve(file);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(form => {
+            form.addEventListener('submit', async event => {
+                if (form.dataset.uploadPrepared === 'true') return;
+                event.preventDefault();
+                form.dataset.uploadPrepared = 'true';
+                form.setAttribute('aria-busy', 'true');
+                const submit = form.querySelector('button[type="submit"]');
+                const originalText = submit?.textContent;
+                if (submit) {
+                    submit.disabled = true;
+                    submit.textContent = '{{ app()->getLocale() === "ar" ? "جارٍ تجهيز الملفات…" : "Preparing files…" }}';
+                }
+
+                for (const input of form.querySelectorAll('input[type="file"]')) {
+                    if (!input.files?.length) continue;
+                    const compressed = await Promise.all([...input.files].map(compressAdminImage));
+                    const transfer = new DataTransfer();
+                    compressed.forEach(file => transfer.items.add(file));
+                    input.files = transfer.files;
+                }
+
+                HTMLFormElement.prototype.submit.call(form);
+                if (submit) submit.textContent = originalText;
+            });
+        });
+
         (function () {
-            setAdminTheme(document.documentElement.dataset.theme || 'dark');
+        setAdminTheme(document.documentElement.dataset.theme || 'light');
         })();
     </script>
 </body>

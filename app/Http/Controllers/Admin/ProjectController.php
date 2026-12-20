@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Setting;
+use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,18 +28,18 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'title_ar' => 'required',
-            'title_en' => 'required',
+            'title_ar' => 'required|string|max:255',
+            'title_en' => 'required|string|max:255',
             'category' => 'required|in:programming,design',
             'description_ar' => 'required',
             'description_en' => 'required',
-            'image' => 'nullable|image|max:20480',
-            'images.*' => 'nullable|image|max:20480',
-            'pdf' => 'nullable|file|mimes:pdf|max:20480',
-            'link' => 'nullable',
-            'github_link' => 'nullable|url',
-            'tags_ar' => 'nullable',
-            'tags_en' => 'nullable',
+            'image' => 'nullable|image|max:5120',
+            'images.*' => 'nullable|image|max:5120',
+            'pdf' => 'nullable|file|mimes:pdf|max:10240',
+            'link' => 'nullable|string|max:255',
+            'github_link' => 'nullable|url|max:255',
+            'tags_ar' => 'nullable|string|max:255',
+            'tags_en' => 'nullable|string|max:255',
         ]);
 
         $data = $request->except('image', 'images', 'pdf');
@@ -49,7 +50,7 @@ class ProjectController extends Controller
             }
         }
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('projects', 'public');
+            $data['image'] = ImageUploadOptimizer::store($request->file('image'), 'projects');
         }
         if ($request->hasFile('pdf')) {
             $data['pdf'] = $request->file('pdf')->store('projects', 'public');
@@ -59,7 +60,7 @@ class ProjectController extends Controller
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $file) {
                 if ($file) {
-                    $gallery[] = $file->store('projects', 'public');
+                    $gallery[] = ImageUploadOptimizer::store($file, 'projects');
                 }
             }
         }
@@ -78,14 +79,14 @@ class ProjectController extends Controller
     public function update(Request $request, Project $project)
     {
         $request->validate([
-            'title_ar' => 'required',
-            'title_en' => 'required',
+            'title_ar' => 'required|string|max:255',
+            'title_en' => 'required|string|max:255',
             'category' => 'required|in:programming,design',
             'description_ar' => 'required',
             'description_en' => 'required',
-            'image' => 'nullable|image|max:20480',
-            'images.*' => 'nullable|image|max:20480',
-            'pdf' => 'nullable|file|mimes:pdf|max:20480',
+            'image' => 'nullable|image|max:5120',
+            'images.*' => 'nullable|image|max:5120',
+            'pdf' => 'nullable|file|mimes:pdf|max:10240',
             'link' => 'nullable',
             'github_link' => 'nullable',
             'tags_ar' => 'nullable',
@@ -95,8 +96,15 @@ class ProjectController extends Controller
         $data = $request->except('image', 'images', 'remove_image', 'remove_images', 'pdf', 'remove_pdf');
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('projects', 'public');
+            $newImage = ImageUploadOptimizer::store($request->file('image'), 'projects');
+            if ($project->image && $project->image !== $newImage) {
+                Storage::disk('public')->delete($project->image);
+            }
+            $data['image'] = $newImage;
         } elseif ($request->boolean('remove_image')) {
+            if ($project->image) {
+                Storage::disk('public')->delete($project->image);
+            }
             $data['image'] = null;
         }
 
@@ -115,13 +123,14 @@ class ProjectController extends Controller
 
         $gallery = $project->images ?? [];
         if ($request->has('remove_images')) {
-            $remove = $request->input('remove_images');
+            $remove = (array) $request->input('remove_images');
+            Storage::disk('public')->delete($remove);
             $gallery = array_values(array_filter($gallery, fn($img) => !in_array($img, $remove)));
         }
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $file) {
                 if ($file) {
-                    $gallery[] = $file->store('projects', 'public');
+                    $gallery[] = ImageUploadOptimizer::store($file, 'projects');
                 }
             }
         }
@@ -141,6 +150,12 @@ class ProjectController extends Controller
 
     public function destroy(Project $project)
     {
+        if ($project->image) {
+            Storage::disk('public')->delete($project->image);
+        }
+        foreach ($project->images ?? [] as $img) {
+            Storage::disk('public')->delete($img);
+        }
         if ($project->pdf) {
             Storage::disk('public')->delete($project->pdf);
         }

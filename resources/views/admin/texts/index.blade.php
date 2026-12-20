@@ -48,7 +48,7 @@
 <div class="card" style="padding: 20px;">
     <input type="search" id="search" class="texts-search" placeholder="{{ __('admin_texts_search') }}" oninput="filterRows(this.value)" autocomplete="off">
 
-    <form method="POST" action="{{ route('admin.texts.save') }}" id="textsForm">
+    <form method="POST" action="{{ route('admin.texts.save') }}" id="textsForm" data-save-url="{{ route('admin.texts.save-get') }}">
         @csrf
 
         @foreach($groups as $group => $rows)
@@ -71,12 +71,12 @@
                         <div class="text-fields">
                             <div class="text-field">
                                 <label>🇸🇦 {{ __('admin_texts_ar') }}</label>
-                                <textarea name="texts[{{ $text['key'] }}][ar]" rows="{{ max(2, strlen((string)($text['override_ar'] ?? $text['default_ar'] ?? '')) > 60 ? 4 : 2) }}" placeholder="{{ $text['default_ar'] ?? '' }}">{{ $text['override_ar'] ?? $text['default_ar'] }}
+                                <textarea name="texts[{{ $text['key'] }}][ar]" rows="{{ max(2, strlen((string)($text['override_ar'] ?? $text['default_ar'] ?? '')) > 60 ? 4 : 2) }}" placeholder="{{ $text['default_ar'] ?? '' }}" data-default="{{ $text['default_ar'] ?? '' }}">{{ $text['override_ar'] ?? $text['default_ar'] }}
 </textarea>
                             </div>
                             <div class="text-field">
                                 <label>🇬🇧 {{ __('admin_texts_en') }}</label>
-                                <textarea name="texts[{{ $text['key'] }}][en]" rows="{{ max(2, strlen((string)($text['override_en'] ?? $text['default_en'] ?? '')) > 60 ? 4 : 2) }}" placeholder="{{ $text['default_en'] ?? '' }}">{{ $text['override_en'] ?? $text['default_en'] }}
+                                <textarea name="texts[{{ $text['key'] }}][en]" rows="{{ max(2, strlen((string)($text['override_en'] ?? $text['default_en'] ?? '')) > 60 ? 4 : 2) }}" placeholder="{{ $text['default_en'] ?? '' }}" data-default="{{ $text['default_en'] ?? '' }}">{{ $text['override_en'] ?? $text['default_en'] }}
 </textarea>
                             </div>
                         </div>
@@ -87,8 +87,9 @@
 
         <div class="sticky-save">
             <span style="font-size:13px;color:var(--text-muted)">{{ __('admin_texts_hint_empty') }}</span>
-            <button type="submit" class="btn btn-primary">{{ __('admin_texts_save') }}</button>
+            <button type="submit" class="btn btn-primary" id="textsSaveBtn">{{ __('admin_texts_save') }}</button>
         </div>
+        <div id="textsSaveMsg" role="status" style="display:none;margin-top:12px;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:700;text-align:center;"></div>
     </form>
 </div>
 
@@ -110,5 +111,97 @@
             group.style.display = any ? '' : 'none';
         });
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('textsForm');
+        if (!form) return;
+        var saveUrl = form.getAttribute('data-save-url');
+
+        function getSave(path) {
+            return fetch(path, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            }).then(function (r) {
+                return r.text();
+            }).then(function (t) {
+                if (t.trim().charAt(0) !== '{') throw new Error('challenge');
+                return JSON.parse(t);
+            });
+        }
+
+        function attempt(path, tries) {
+            return getSave(path).catch(function () {
+                if (tries > 1) {
+                    return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+                        return attempt(path, tries - 1);
+                    });
+                }
+                throw new Error('waf');
+            });
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var delta = {};
+
+            form.querySelectorAll('textarea[name^="texts["]').forEach(function (t) {
+                var m = t.name.match(/^texts\[(.+)\]\[(ar|en)\]$/);
+                if (m && t.value !== t.dataset.default) {
+                    delta[m[1]] = delta[m[1]] || {};
+                    delta[m[1]][m[2]] = t.value;
+                }
+            });
+
+            form.querySelectorAll('input[name^="reset["]:checked').forEach(function (c) {
+                var m = c.name.match(/^reset\[(.+)\]$/);
+                if (m) {
+                    delta[m[1]] = delta[m[1]] || {};
+                    delta[m[1]].reset = true;
+                }
+            });
+
+            var keys = Object.keys(delta);
+            if (!keys.length) { window.location.reload(); return; }
+
+            var seq = Promise.resolve();
+
+            keys.forEach(function (key) {
+                seq = seq.then(function () {
+                    var q = new URLSearchParams();
+                    q.set('texts[' + key + '][ar]', (delta[key].ar || ''));
+                    q.set('texts[' + key + '][en]', (delta[key].en || ''));
+                    if (delta[key].reset) q.set('reset[' + key + ']', '1');
+                    return attempt(saveUrl + '?' + q.toString(), 2);
+                });
+            });
+
+            seq.then(function () {
+                showSave('تم الحفظ بنجاح ✅', true);
+                setTimeout(function () { window.location.reload(); }, 900);
+            }).catch(function () {
+                showSave('حدث خطأ أثناء الحفظ — حاول مجدداً', false);
+                setTimeout(function () { form.submit(); }, 900);
+            });
+        });
+    });
+
+    function showSave(msg, ok) {
+        var msgEl = document.getElementById('textsSaveMsg');
+        var btn = document.getElementById('textsSaveBtn');
+        if (msgEl) {
+            msgEl.style.display = 'block';
+            msgEl.innerHTML = msg;
+            msgEl.style.background = ok ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)';
+            msgEl.style.border = '1px solid ' + (ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)');
+            msgEl.style.color = ok ? '#10b981' : '#ef4444';
+        }
+        if (btn) {
+            btn.textContent = ok ? 'تم الحفظ ✅' : 'إعادة المحاولة';
+            btn.style.pointerEvents = ok ? 'none' : '';
+        }
+    }
+});
 </script>
 @endsection

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\Setting;
+use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,7 +35,7 @@ class CertificateController extends Controller
 
         $data = $request->except('image');
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('certificates', 'public');
+            $data['image'] = ImageUploadOptimizer::store($request->file('image'), 'certificates');
         }
         $data['is_visible'] = $request->boolean('is_visible', true);
         Certificate::create($data);
@@ -58,7 +59,7 @@ class CertificateController extends Controller
 
         $data = $request->except('image', 'remove_image');
         if ($request->hasFile('image')) {
-            $newImage = $request->file('image')->store('certificates', 'public');
+            $newImage = ImageUploadOptimizer::store($request->file('image'), 'certificates');
             if ($certificate->image && $certificate->image !== $newImage) {
                 Storage::disk('public')->delete($certificate->image);
             }

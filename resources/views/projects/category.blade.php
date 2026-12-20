@@ -1,25 +1,21 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" data-theme="dark">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
 <head>
     <meta charset="UTF-8">
+    <script>try { var theme = localStorage.getItem('portfolio-theme-v3'); if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme; } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
-        $ogImage = '';
-        foreach ($projects as $p) {
-            if ($p->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($p->image)) {
-                $ogImage = asset('storage/' . $p->image);
-                break;
-            }
-        }
-        $ogImage = $ogImage ?: asset('/og-image.png');
+        // صورة المشاركة ثابتة وخاصة بالبورتفوليو، حتى لا تظهر صورة مشروع/موقع آخر في معاينة الرابط
+        $ogImage = asset('/og-image.jpg');
         $catTitle = $category == 'programming' ? __('page_programming_projects') : __('page_design_projects');
         $catName = $category == 'programming' ? 'برمجة | Programming' : 'تصميم | Design';
     @endphp
     <title>{{ $catTitle }} | {{ __('logo_name') }}</title>
     <meta name="description" content="{{ $category == 'programming' ? (app()->getLocale() == 'ar' ? 'أبرز مشاريع البرمجة لهديل عبد — تطبيقات ويب متكاملة وأنظمة إدارة بيانات مبنية بـ Laravel و PHP و MySQL.' : 'Hadeel Abed\'s featured programming projects — full-stack web apps and data-management systems built with Laravel, PHP and MySQL.') : (app()->getLocale() == 'ar' ? 'أبرز تصاميم الجرافيك لهديل عبد — بوستات سوشيال ميديا وهويات بصرية باستخدام فوتوشوب وإليستريتور وكانفا.' : 'Hadeel Abed\'s featured graphic design work — social media posts and brand identities crafted with Photoshop, Illustrator and Canva.') }}" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#0f1014" />
-    <link rel="apple-touch-icon" href="{{ asset('/apple-touch-icon.png') }}" />
+    <meta name="theme-color" content="#f2efe9" />
+    <meta name="application-name" content="هديل عبد أبو صفية | Portfolio" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3" />
     <link rel="canonical" href="{{ url('/projects/' . $category) }}" />
     <link rel="alternate" hreflang="ar" href="{{ url('/projects/' . $category) }}" />
     <link rel="alternate" hreflang="en" href="{{ url('/projects/' . $category . '?lang=en') }}" />
@@ -33,6 +29,8 @@
     <meta property="og:locale" content="ar_AR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:image" content="{{ $ogImage }}" />
+    <meta property="og:image:secure_url" content="{{ $ogImage }}" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="{{ $catTitle }}" />
@@ -62,16 +60,15 @@
     }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="preload" href="{{ asset('fonts/thmanyah/thmanyah-sans-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/thmanyah/thmanyah-sans-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
         <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     </noscript>
+    @include('partials.thmanyah-fonts')
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
@@ -86,20 +83,21 @@
             --border: #3a2f35;
             --glass-bg: rgba(33, 26, 31, 0.6);
             --glass-border: rgba(226, 164, 176, 0.12);
-            --font: {{ app()->getLocale() == 'ar' ? "'Noto Kufi Arabic'" : "'Inter'" }};
+            --font: 'Thmanyah Sans', 'Tajawal', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --font-display: 'Thmanyah Serif Display', 'Thmanyah Sans', 'Tajawal', serif;
         }
         [data-theme="light"] {
             --bg: #faf5f3;
             --fg: #463a40;
             --card: #ffffff;
             --card-fg: #463a40;
-            --primary: #b86a7f;
-            --primary-rgb: 184, 106, 127;
+            --primary: #9f576f;
+            --primary-rgb: 159, 87, 111;
             --muted: #f6eeed;
             --muted-fg: #8d7c83;
             --border: #ecdde0;
             --glass-bg: rgba(255, 255, 255, 0.72);
-            --glass-border: rgba(184, 106, 127, 0.14);
+            --glass-border: rgba(159, 87, 111, 0.14);
         }
         html { scroll-behavior: smooth; }
         body { font-family: var(--font); background: var(--bg); color: var(--fg); min-height: 100vh; overflow-x: hidden; line-height: 1.6; }
@@ -127,6 +125,10 @@
         .back-link:hover { color: var(--fg); border-color: var(--primary); }
         .theme-toggle { width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s; }
         .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
+        .theme-toggle i { font-size: 14px; }
+        .theme-toggle .fa-moon { display: none; }
+        [data-theme="light"] .theme-toggle .fa-sun { display: none; }
+        [data-theme="light"] .theme-toggle .fa-moon { display: inline-block; }
         .lang-btn { padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--border); background: var(--card); color: var(--primary); font-size: 11px; font-weight: 700; font-family: monospace; transition: all 0.2s; text-decoration: none; }
         .lang-btn:hover { border-color: var(--primary); }
 
@@ -158,13 +160,72 @@
         .project-title { font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-bottom: 8px; }
         .project-subtitle { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); }
         .project-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-        .project-tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; background: rgba(var(--primary-rgb),0.2); border: 1px solid rgba(var(--primary-rgb),0.3); color: #d77f95; }
+        .project-tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; background: rgba(var(--primary-rgb),0.2); border: 1px solid rgba(var(--primary-rgb),0.3); color: #b96d88; }
         .project-arrow { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transform: rotate(45deg); transition: all 0.3s; }
         .project-card:hover .project-arrow { transform: rotate(0deg); background: #fff; color: #000; }
         .project-arrow svg { width: 24px; height: 24px; color: #fff; transition: color 0.3s; }
         .project-card:hover .project-arrow svg { color: #000; }
         .project-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--card), var(--muted)); }
         .project-placeholder i { font-size: 4rem; color: var(--muted-fg); opacity: 0.3; }
+
+        /* --- نسخة فاخرة من كروت المعرض (نفس الرئيسية) --- */
+        .projects-grid { gap: 22px; }
+        .project-card {
+            border-radius: 22px; border-color: var(--border);
+            transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
+        }
+        .project-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(var(--primary-rgb), .45);
+            box-shadow: 0 34px 64px rgba(37, 21, 29, .22), 0 0 0 1px rgba(var(--primary-rgb), .1);
+        }
+        .project-card.feature { grid-column: span 12; height: clamp(340px, 44vw, 520px); }
+        .project-card.col-6 { grid-column: span 6; height: clamp(300px, 31vw, 380px); }
+        @media (max-width: 900px) {
+            .project-card.feature, .project-card.col-6 { grid-column: span 12; height: 330px; }
+        }
+
+        .project-bg img { opacity: .85; transition: transform .9s var(--ease), opacity .5s var(--ease); }
+        .project-card:hover .project-bg img { transform: scale(1.06); opacity: 1; }
+        .project-bg::after {
+            background: linear-gradient(to top, rgba(10, 7, 9, .95) 0%, rgba(10, 7, 9, .55) 40%, rgba(10, 7, 9, .14) 72%, rgba(10, 7, 9, 0) 100%);
+        }
+
+        .project-index {
+            position: absolute; top: 20px; inset-inline-start: 22px; z-index: 6;
+            font-size: 11px; font-weight: 700; letter-spacing: .22em;
+            color: rgba(255, 255, 255, .78); text-shadow: 0 1px 14px rgba(0, 0, 0, .55);
+        }
+        .project-kind {
+            position: absolute; top: 15px; inset-inline-end: 18px; z-index: 6;
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 6px 13px; border-radius: 999px;
+            font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+            background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .26);
+            color: #fff; backdrop-filter: blur(10px);
+        }
+        .project-kind i { font-size: 10px; opacity: .9; }
+        .project-card.no-image .project-index { color: var(--muted-fg); text-shadow: none; }
+        .project-card.no-image .project-kind {
+            background: rgba(var(--primary-rgb), .1); border-color: rgba(var(--primary-rgb), .28); color: var(--primary);
+        }
+
+        .project-title { font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.15; }
+        .project-card.feature .project-title { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
+        .project-subtitle { max-width: 58ch; line-height: 1.6; }
+        .project-info-inner { transform: none; }
+
+        .project-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+        .project-cta {
+            font-size: 12px; font-weight: 700; letter-spacing: .02em; color: #fff; white-space: nowrap;
+            opacity: 0; transform: translateX(8px); transition: opacity .35s var(--ease), transform .35s var(--ease);
+        }
+        .project-card:hover .project-cta { opacity: 1; transform: none; }
+        .project-arrow { width: 52px; height: 52px; }
+        .project-card:hover .project-arrow { background: var(--primary); border-color: var(--primary); }
+        .project-card:hover .project-arrow svg { color: #fff; }
+        .project-card.no-image .project-cta { color: var(--primary); }
+        .project-card.feature .project-info { padding: 40px; }
 
         .project-card.no-image .project-title { color: var(--fg); }
         .project-card.no-image .project-subtitle { color: var(--muted-fg); }
@@ -227,14 +288,42 @@
             .project-card.col-7, .project-card.col-5 { grid-column: span 1; height: 300px; }
             .modal-card { margin: 16px; }
         }
+
+        /* ============ خط ثمانية: التطبيق على الصفحة ============ */
+        body, button, input, textarea, select { font-family: var(--font); }
+        .page-hero h1, .project-title, .modal-title { font-family: var(--font-display); }
+        [dir="rtl"] .page-hero h1,
+        [dir="rtl"] .modal-title { letter-spacing: 0; }
+
+        /* شعار الموقع */
+        .logo-icon { width: 40px; height: 40px; padding: 0; background: none; border-radius: 0; overflow: visible; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .logo-icon .mark-light { display: none; }
+        [data-theme="light"] .logo-icon .mark-dark { display: none; }
+        [data-theme="light"] .logo-icon .mark-light { display: block; }
+
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
     <!-- HEADER -->
     <header class="header glass-panel" id="header">
         <div class="header-inner">
             <a href="/" class="logo">
-                <div class="logo-icon"><div class="logo-icon-inner"><span>HA</span></div></div>
+                <span class="logo-icon">
+                    <img src="{{ asset('brand/hadeel-dove.svg') }}" alt="شعار {{ __('logo_name') }}" width="45" height="54" />
+                </span>
                 <div class="logo-text">
                     <span class="logo-name">{{ __('logo_name') }}</span>
                     <span class="logo-sub">Portfolio</span>
@@ -242,11 +331,11 @@
             </a>
             <div class="header-right">
                 <a href="/" class="back-link"><i class="fas fa-arrow-left"></i>{{ __('page_home') }}</a>
-                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"><i class="fas fa-sun"></i><i class="fas fa-moon"></i></button>
                 @if(app()->getLocale() == 'ar')
-                    <a href="{{ route('lang.switch', 'en') }}" class="lang-btn">EN</a>
+                    <a href="{{ url('/en/projects/' . $category) }}" class="lang-btn">EN</a>
                 @else
-                    <a href="{{ route('lang.switch', 'ar') }}" class="lang-btn">AR</a>
+                    <a href="{{ url('/projects/' . $category) }}" class="lang-btn">AR</a>
                 @endif
             </div>
         </div>
@@ -272,15 +361,16 @@
                     @php
                         $gallery = collect();
                         if ($project->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($project->image)) {
-                            $gallery->push(asset('storage/' . $project->image));
+                            $gallery->push(\App\Support\Media::url($project->image));
                         }
                         foreach (($project->images ?? []) as $gImg) {
                             if (\Illuminate\Support\Facades\Storage::disk('public')->exists($gImg)) {
-                                $gallery->push(asset('storage/' . $gImg));
+                                $gallery->push(\App\Support\Media::url($gImg));
                             }
                         }
+                        $isPrimary = $index === 0;
                     @endphp
-                    <div class="project-card {{ $index % 3 == 0 ? 'col-7' : 'col-5' }} fade-in @if($gallery->isEmpty())no-image @endif"
+                    <div class="project-card col-6 fade-in @if($gallery->isEmpty())no-image @endif" @if($isPrimary) data-primary="1" @endif
                          onclick="openModal(this)"
                          data-category="{{ $project->category }}"
                          data-title-ar="{{ $project->title_ar }}"
@@ -292,13 +382,15 @@
                          data-gallery='{{ $gallery->isNotEmpty() ? json_encode($gallery->values()->all()) : '[]' }}'
                          data-link="{{ $project->link }}"
                          data-github="{{ $project->github_link }}"
-                         data-pdf="{{ $project->pdf ? asset('storage/' . $project->pdf) : '' }}">
+                         data-pdf="{{ $project->pdf ? asset('uploads/' . $project->pdf) : '' }}">
+                        <span class="project-index">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="project-kind"><i class="fas fa-{{ $category == 'programming' ? 'code' : 'palette' }}"></i>{{ $category == 'programming' ? __('programming_projects') : __('design_projects') }}</span>
                         @if($project->pdf)
                             <div class="project-pdf-badge"><i class="fas fa-file-pdf"></i> PDF</div>
                         @endif
                         @if($gallery->isNotEmpty())
                             <div class="project-bg">
-                                <img src="{{ $gallery->first() }}" alt="{{ $project->title }}" loading="lazy">
+                                <img src="{{ $gallery->first() }}" alt="{{ $project->title }}" loading="{{ $isPrimary ? 'eager' : 'lazy' }}" decoding="async">
                             </div>
                         @else
                             <div class="project-placeholder"><i class="fas fa-{{ $category == 'programming' ? 'code' : 'palette' }}"></i></div>
@@ -317,8 +409,11 @@
                                         </div>
                                     @endif
                                 </div>
-                                <div class="project-arrow">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                                <div class="project-actions">
+                                    <span class="project-cta">{{ app()->getLocale() == 'ar' ? 'عرض المشروع' : 'View project' }}</span>
+                                    <div class="project-arrow">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -381,6 +476,22 @@
         AOS.init({ duration: 700, once: true, offset: 50 });
         const isAr = {{ app()->getLocale() == 'ar' ? 'true' : 'false' }};
 
+        // First card becomes a full-width feature only when its cover is wide enough (never upscaled).
+        function promoteWideCovers() {
+            document.querySelectorAll('.project-card[data-primary="1"] img').forEach(function(img) {
+                var card = img.closest('.project-card');
+                if (!card || card.classList.contains('feature')) return;
+                var check = function() {
+                    if (img.naturalWidth >= 1100) {
+                        card.classList.remove('col-6');
+                        card.classList.add('feature');
+                    }
+                };
+                if (img.complete) { check(); } else { img.addEventListener('load', check, { once: true }); }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', promoteWideCovers);
+
         function isBehanceUrl(u) {
             if (!u) return false;
             try { const url = new URL(u); return /(^|\.)behance\.net$/i.test(url.hostname) && url.pathname.indexOf('/gallery/') !== -1; } catch(e) { return false; }
@@ -390,7 +501,7 @@
             const html = document.documentElement;
             const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
             html.setAttribute('data-theme', next);
-            document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+            try { localStorage.setItem('portfolio-theme-v3', next); } catch (e) {}
         }
 
         let currentGallery = [];
@@ -506,3 +617,4 @@
     </script>
 </body>
 </html>
+

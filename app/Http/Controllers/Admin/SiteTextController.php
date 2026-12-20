@@ -11,26 +11,31 @@ class SiteTextController extends Controller
 {
     public function index()
     {
-        $arFile = json_decode(file_get_contents(lang_path('ar.json')), true) ?? [];
-        $enFile = json_decode(file_get_contents(lang_path('en.json')), true) ?? [];
+        $this->ensureBaseFiles();
 
-        $baseKeys = array_keys($arFile);
-        $extraKeys = array_values(array_diff(array_keys($enFile), $baseKeys));
-        $customKeys = SiteText::pluck('key')->toArray();
-        $keys = array_values(array_unique(array_merge($baseKeys, $extraKeys, $customKeys)));
+        $liveAr = $this->readJson('ar.json');
+        $liveEn = $this->readJson('en.json');
+        $baseAr = $this->readJson('_base_ar.json');
+        $baseEn = $this->readJson('_base_en.json');
 
-        $overrides = SiteText::all()->keyBy('key');
+        $keys = array_values(array_unique(array_merge(
+            array_keys($liveAr),
+            array_keys($liveEn),
+            array_keys($baseAr),
+            array_keys($baseEn)
+        )));
 
         $groups = [];
         foreach ($keys as $key) {
-            $row = $overrides->get($key);
+            $defaultAr = $baseAr[$key] ?? $liveAr[$key] ?? null;
+            $defaultEn = $baseEn[$key] ?? $liveEn[$key] ?? null;
 
             $groups[$this->groupLabel($key)][] = [
                 'key' => $key,
-                'default_ar' => $arFile[$key] ?? null,
-                'default_en' => $enFile[$key] ?? null,
-                'override_ar' => $row->value_ar ?? null,
-                'override_en' => $row->value_en ?? null,
+                'default_ar' => $defaultAr,
+                'default_en' => $defaultEn,
+                'override_ar' => ($liveAr[$key] ?? null) !== $defaultAr ? ($liveAr[$key] ?? null) : null,
+                'override_en' => ($liveEn[$key] ?? null) !== $defaultEn ? ($liveEn[$key] ?? null) : null,
             ];
         }
 
@@ -44,23 +49,59 @@ class SiteTextController extends Controller
 
     public function save(Request $request)
     {
-        foreach ((array) $request->input('reset', []) as $key => $value) {
-            SiteText::where('key', $key)->delete();
+        $this->ensureBaseFiles();
+
+        $payload = $request->json()->all();
+        if (!is_array($payload) || empty($payload)) {
+            $payload = $request->all();
         }
 
-        foreach ((array) $request->input('texts', []) as $key => $vals) {
+        $liveAr = $this->readJson('ar.json');
+        $liveEn = $this->readJson('en.json');
+        $baseAr = $this->readJson('_base_ar.json');
+        $baseEn = $this->readJson('_base_en.json');
+
+        foreach ((array) ($payload['reset'] ?? []) as $key => $value) {
+            if (array_key_exists($key, $baseAr)) {
+                $liveAr[$key] = $baseAr[$key];
+            }
+            if (array_key_exists($key, $baseEn)) {
+                $liveEn[$key] = $baseEn[$key];
+            }
+        }
+
+        foreach ((array) ($payload['texts'] ?? []) as $key => $vals) {
             $ar = trim((string) ($vals['ar'] ?? ''));
             $en = trim((string) ($vals['en'] ?? ''));
 
-            if ($ar === '' && $en === '') {
-                SiteText::where('key', $key)->delete();
-                continue;
+            if (array_key_exists($key, $baseAr)) {
+                $liveAr[$key] = $ar !== '' ? $ar : $baseAr[$key];
+            } else {
+                unset($liveAr[$key]);
             }
 
-            SiteText::updateOrCreate(
-                ['key' => $key],
-                ['value_ar' => $ar !== '' ? $ar : null, 'value_en' => $en !== '' ? $en : null]
-            );
+            if (array_key_exists($key, $baseEn)) {
+                $liveEn[$key] = $en !== '' ? $en : $baseEn[$key];
+            } else {
+                unset($liveEn[$key]);
+            }
+        }
+
+        try {
+            $this->writeJson('ar.json', $liveAr);
+            $this->writeJson('en.json', $liveEn);
+        } catch (\Throwable $e) {
+            $message = 'فشل حفظ النصوص: المجلد غير قابل للكتابة أو حدث خطأ.';
+
+            if ($request->hasHeader('X-Requested-With')) {
+                return response()->json(['ok' => false, 'message' => $message], 500);
+            }
+
+            return back()->withErrors(['save' => $message]);
+        }
+
+        if ($request->hasHeader('X-Requested-With')) {
+            return response()->json(['ok' => true]);
         }
 
         return back()->with('success', __('admin_texts_saved'));
@@ -71,6 +112,37 @@ class SiteTextController extends Controller
         Setting::set('show_cv_button', !Setting::bool('show_cv_button', false));
 
         return back()->with('success', __('admin_flash_section_visibility'));
+    }
+
+    protected function ensureBaseFiles(): void
+    {
+        foreach (['_base_ar.json', '_base_en.json'] as $base) {
+            if (!is_file(lang_path($base))) {
+                $live = $base === '_base_ar.json' ? 'ar.json' : 'en.json';
+                if (is_file(lang_path($live))) {
+                    @copy(lang_path($live), lang_path($base));
+                } else {
+                    @file_put_contents(lang_path($base), '{}');
+                }
+            }
+        }
+    }
+
+    protected function readJson(string $name): array
+    {
+        $data = json_decode((string) file_get_contents(lang_path($name)), true);
+
+        return is_array($data) ? $data : [];
+    }
+
+    protected function writeJson(string $name, array $data): void
+    {
+        ksort($data);
+
+        file_put_contents(
+            lang_path($name),
+            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        );
     }
 
     protected function groupLabel(string $key): string

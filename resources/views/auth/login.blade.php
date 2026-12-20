@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -195,6 +195,8 @@
             border-color: var(--accent);
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
     <div class="lang-switch">
@@ -202,6 +204,7 @@
     </div>
     <div class="login-container">
         <div class="login-header">
+            <img class="brand-dove" src="{{ asset('brand/hadeel-dove.svg') }}" alt="" width="73" height="85">
             <h1>{{ __('admin_login_title') }}</h1>
             <p>{{ __('admin_login_subtitle') }}</p>
         </div>
