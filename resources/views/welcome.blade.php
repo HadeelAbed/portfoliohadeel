@@ -997,19 +997,12 @@ background: linear-gradient(135deg, #713b58, #b96d88);
         /* --- editorial portrait (shown when a hero photo exists) --- */
         .hero-portrait {
             position: relative; z-index: 1; flex: 0 0 auto;
-            width: min(100%, 404px); aspect-ratio: 4 / 5; overflow: hidden;
-            border: 1px solid var(--border); border-radius: 16px;
-            background: var(--muted); box-shadow: 0 24px 48px -28px rgba(38, 20, 28, 0.42);
+            width: min(100%, 404px); aspect-ratio: 4 / 5;
+            background: transparent; border: 0; box-shadow: none; overflow: visible;
+            display: flex; align-items: flex-end; justify-content: center;
         }
-        .hero-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
-        .hero-portrait::before {
-            content: ''; position: absolute; inset: 12px; z-index: 2; pointer-events: none;
-            border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 9px;
-        }
-        .hero-portrait::after {
-            content: ''; position: absolute; inset: 0; z-index: 1;
-            background: linear-gradient(to top, rgba(12, 9, 13, 0.78) 0%, rgba(12, 9, 13, 0.18) 34%, transparent 58%);
-        }
+        .hero-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; filter: drop-shadow(0 26px 34px rgba(38, 20, 28, 0.34)); }
+        .hero-portrait::before, .hero-portrait::after { content: none; }
         .hero-portrait-caption {
             position: absolute; inset-inline: 26px; bottom: 24px; z-index: 3;
             display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; color: #fff;
