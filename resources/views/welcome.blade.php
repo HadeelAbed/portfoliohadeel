@@ -997,11 +997,11 @@ background: linear-gradient(135deg, #713b58, #b96d88);
         /* --- editorial portrait (shown when a hero photo exists) --- */
         .hero-portrait {
             position: relative; z-index: 1; flex: 0 0 auto;
-            width: min(100%, 404px); aspect-ratio: 4 / 5;
+            width: min(100%, 380px); aspect-ratio: auto; height: auto;
             background: transparent; border: 0; box-shadow: none; overflow: visible;
-            display: flex; align-items: flex-end; justify-content: center;
+            display: block; border-radius: 0;
         }
-        .hero-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; filter: drop-shadow(0 26px 34px rgba(38, 20, 28, 0.34)); }
+        .hero-portrait img { width: 100%; height: auto; object-fit: contain; object-position: center bottom; display: block; filter: drop-shadow(0 24px 30px rgba(38, 20, 28, 0.30)); }
         .hero-portrait::before, .hero-portrait::after { content: none; }
         .hero-portrait-caption {
             position: absolute; inset-inline: 26px; bottom: 24px; z-index: 3;
@@ -1246,7 +1246,7 @@ background: linear-gradient(135deg, #713b58, #b96d88);
         }
 
     </style>
-    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=10">
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=11">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
