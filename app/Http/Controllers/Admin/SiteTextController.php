@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\SiteText;
+use App\Support\HeroPhoto;
+use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SiteTextController extends Controller
 {
@@ -44,7 +47,56 @@ class SiteTextController extends Controller
         return view('admin.texts.index', [
             'groups' => $groups,
             'cvVisible' => Setting::bool('show_cv_button', false),
+            'heroPhoto' => HeroPhoto::url(),
         ]);
+    }
+
+    public function uploadHeroPhoto(Request $request)
+    {
+        // The legacy admin group excludes CSRF middleware; protect these new mutations.
+        $this->verifyHeroPhotoToken($request);
+        $request->validate([
+            'hero_photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=4096,max_height=4096',
+        ]);
+
+        $disk = Storage::disk('public');
+        $previous = Setting::get('hero_photo');
+        $path = ImageUploadOptimizer::store($request->file('hero_photo'), 'hero');
+
+        if (! HeroPhoto::isManaged($path) || ! $disk->exists($path)) {
+            return back()->withErrors(['hero_photo' => 'تعذر حفظ الصورة. حاولي مرة أخرى.']);
+        }
+
+        try {
+            Setting::set('hero_photo', $path);
+        } catch (\Throwable $e) {
+            $disk->delete($path);
+            throw $e;
+        }
+
+        if (HeroPhoto::isManaged($previous) && $previous !== $path) {
+            $disk->delete($previous);
+        }
+
+        return back()->with('success', 'تم تحديث صورة البورتفليو.');
+    }
+
+    public function removeHeroPhoto(Request $request)
+    {
+        $this->verifyHeroPhotoToken($request);
+        $previous = Setting::get('hero_photo');
+        Setting::set('hero_photo', '');
+        if (HeroPhoto::isManaged($previous)) {
+            Storage::disk('public')->delete($previous);
+        }
+
+        return back()->with('success', 'تم إخفاء صورة البورتفليو.');
+    }
+
+    private function verifyHeroPhotoToken(Request $request): void
+    {
+        $token = $request->input('_token');
+        abort_unless(is_string($token) && hash_equals((string) $request->session()->token(), $token), 419);
     }
 
     public function save(Request $request)

@@ -21,6 +21,14 @@
     .text-reset { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
     .text-reset input { accent-color: var(--danger); }
     .sticky-save { position: sticky; bottom: 0; background: rgba(15,16,20,0.92); backdrop-filter: blur(6px); border-top: 1px solid var(--border); padding: 12px 16px; margin-top: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 5; }
+    .hero-photo-settings { display:grid; grid-template-columns: 148px minmax(0,1fr); align-items:center; gap:22px; padding:22px; margin-bottom:20px; }
+    .hero-photo-preview { width:148px; aspect-ratio: 4/5; border:1px solid var(--border); border-radius:18px; background:var(--bg-input); overflow:hidden; display:grid; place-items:center; }
+    .hero-photo-preview img { width:100%; height:100%; display:block; object-fit:contain; }
+    .hero-photo-settings h2 { font-size:19px; margin:0 0 6px; }
+    .hero-photo-settings p { color:var(--text-muted); margin:0 0 14px; font-size:13px; line-height:1.7; }
+    .hero-photo-settings input[type=file] { display:block; max-width:100%; color:var(--text-primary); margin-bottom:12px; font:inherit; }
+    .hero-photo-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    @media(max-width:600px) { .hero-photo-settings { grid-template-columns:1fr; } .hero-photo-preview { width:128px; } }
 </style>
 
 <div class="page-header">
@@ -44,6 +52,37 @@
 <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;line-height:1.7">
     {{ __('admin_texts_hint') }}
 </p>
+
+<section class="card hero-photo-settings" aria-labelledby="heroPhotoHeading">
+    <div class="hero-photo-preview">
+        @if($heroPhoto)
+            <img src="{{ $heroPhoto }}" alt="صورة البورتفليو الحالية">
+        @else
+            <span style="color:var(--text-muted);font-size:12px">لا توجد صورة</span>
+        @endif
+    </div>
+    <div>
+        <h2 id="heroPhotoHeading">صورة بداية البورتفليو</h2>
+        <p>تظهر الصورة بجانب اسمك وتعريفك في الموقع. اختاري صورة شخصية معتدلة الحجم، بصيغة PNG أو JPG أو WebP، حتى 5 ميغابايت.</p>
+        <form method="POST" action="{{ route('admin.texts.hero-photo.upload') }}" enctype="multipart/form-data" id="heroPhotoForm">
+            @csrf
+            <label for="hero_photo" style="display:block;margin-bottom:8px;font-size:13px">اختيار صورة شخصية</label>
+            <input type="file" id="hero_photo" name="hero_photo" accept="image/png,image/jpeg,image/webp" required>
+            @error('hero_photo') <p role="alert" style="color:var(--danger)">{{ $message }}</p> @enderror
+        </form>
+        <div class="hero-photo-actions">
+            <button type="submit" form="heroPhotoForm" class="btn btn-primary">حفظ الصورة</button>
+            @if($heroPhoto)
+                <form method="POST" action="{{ route('admin.texts.hero-photo.remove') }}" onsubmit="return confirm('إزالة الصورة من الموقع؟')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline">إزالة الصورة</button>
+                </form>
+            @endif
+            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn btn-outline">معاينة البورتفليو</a>
+        </div>
+    </div>
+</section>
 
 <div class="card" style="padding: 20px;">
     <input type="search" id="search" class="texts-search" placeholder="{{ __('admin_texts_search') }}" oninput="filterRows(this.value)" autocomplete="off">

@@ -7,16 +7,16 @@
 <div class="ig">
     <header class="ig-head">
         <div><h1>إدارة إنستغرام</h1><p>إرسال الرابط المناسب تلقائيًا للمتابعين من التعليقات والرسائل الخاصة.</p></div>
-        <span class="ig-tag">@if($account && $account->subscribed && !$account->expires_at->isPast()) متصل بـ Meta @else غير جاهز للإرسال @endif</span>
+        <span class="ig-tag">@if($account && $account->subscribed && !$account->tokenExpired()) متصل بـ Meta @else غير جاهز للإرسال @endif</span>
     </header>
     @if($errors->any())<div class="ig-errors" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <section class="ig-panel">
-        <div class="ig-status"><span class="ig-dot {{ $account && $account->enabled && $account->subscribed && !$account->expires_at->isPast() ? 'on' : '' }}"></span><h2>@if($account)<bdi dir="ltr">{{ '@'.$account->username }}</bdi>@else ربط حساب إنستغرام @endif</h2></div>
+        <div class="ig-status"><span class="ig-dot {{ $account && $account->enabled && $account->subscribed && !$account->tokenExpired() ? 'on' : '' }}"></span><h2>@if($account)<bdi dir="ltr">{{ '@'.$account->username }}</bdi>@else ربط حساب إنستغرام @endif</h2></div>
         @if($account)
-            <p>الأتمتة: {{ $account->enabled && $account->subscribed && !$account->expires_at->isPast() ? 'مفعلة' : 'متوقفة' }} · اشتراك الأحداث: {{ $account->subscribed ? 'تم' : 'غير مكتمل' }} · صلاحية الربط حتى {{ $account->expires_at->format('Y-m-d') }}</p>
+            <p>الأتمتة: {{ $account->enabled && $account->subscribed && !$account->tokenExpired() ? 'مفعلة' : 'متوقفة' }} · اشتراك الأحداث: {{ $account->subscribed ? 'تم' : 'غير مكتمل' }} · صلاحية الربط: {{ $account->expires_at?->format('Y-m-d') ?? 'بلا تاريخ انتهاء محدد' }}</p>
             <div class="ig-actions">
                 <form action="{{ route('admin.instagram.account') }}" method="post">@csrf<input type="hidden" name="action" value="toggle"><button class="btn btn-primary">{{ $account->enabled ? 'إيقاف الأتمتة' : 'تشغيل الأتمتة' }}</button></form>
-                <form action="{{ route('admin.instagram.account') }}" method="post">@csrf<input type="hidden" name="action" value="refresh"><button class="btn btn-outline">تجديد صلاحية الربط</button></form>
+                <form action="{{ route('admin.instagram.account') }}" method="post">@csrf<input type="hidden" name="action" value="refresh"><button class="btn btn-outline">{{ $account->usesUnifiedLogin() ? 'فحص صلاحية الربط' : 'تجديد صلاحية الربط' }}</button></form>
                 <form action="{{ route('admin.instagram.account') }}" method="post">@csrf<input type="hidden" name="action" value="subscribe"><button class="btn btn-outline">إعادة اشتراك الأحداث</button></form>
                 <form action="{{ route('admin.instagram.account') }}" method="post" onsubmit="return confirm('سيؤدي الفصل إلى حذف قواعد الرد وسجل الإرسال من الموقع. هل تريدين المتابعة؟')">@csrf<input type="hidden" name="action" value="disconnect"><button class="btn btn-outline">فصل الحساب</button></form>
             </div>
@@ -26,7 +26,7 @@
         @if($api->configured())
             <form class="ig-actions" action="{{ route('admin.instagram.connect') }}" method="post">@csrf<button class="btn btn-primary">{{ $account ? 'إعادة الربط' : 'ربط Instagram' }}</button></form>
         @else
-            <div class="ig-note">يلزم إعداد تطبيق Meta وقيم Instagram App ID وApp Secret وسر Webhook ورمز التحقق في إعدادات الخادم أولًا.</div>
+            <div class="ig-note">يلزم إعداد معرف تطبيق Meta وApp Secret ومعرف التكوين والحساب ورمز تحقق Webhook في إعدادات الخادم أولًا.</div>
         @endif
         <details class="ig-details"><summary>روابط إعداد Meta للمطوّر</summary><label class="ig-label" for="igauth">OAuth Redirect URI</label><input id="igauth" class="ig-url" readonly value="{{ $api->redirectUri() }}" onclick="this.select()"><label class="ig-label" for="igwebhook">Webhook Callback URL</label><input id="igwebhook" class="ig-url" readonly value="{{ route('instagram.webhook.verify') }}" onclick="this.select()"><p>الأحداث المطلوبة: comments, messages. يجب أن يكون الرابط عامًا عبر HTTPS.</p></details>
     </section>

@@ -172,6 +172,8 @@ Route::middleware([\App\Http\Middleware\AuthMiddleware::class])->prefix('admin')
     Route::post('texts', [\App\Http\Controllers\Admin\SiteTextController::class, 'save'])->name('texts.save');
     Route::get('texts/save', [\App\Http\Controllers\Admin\SiteTextController::class, 'save'])->name('texts.save-get');
     Route::post('texts/cv-toggle', [\App\Http\Controllers\Admin\SiteTextController::class, 'toggleCv'])->name('texts.cv-toggle');
+    Route::post('texts/hero-photo', [\App\Http\Controllers\Admin\SiteTextController::class, 'uploadHeroPhoto'])->name('texts.hero-photo.upload');
+    Route::delete('texts/hero-photo', [\App\Http\Controllers\Admin\SiteTextController::class, 'removeHeroPhoto'])->name('texts.hero-photo.remove');
     Route::get('stats', [\App\Http\Controllers\Admin\StatsController::class, 'index'])->name('stats.index');
     Route::post('stats', [\App\Http\Controllers\Admin\StatsController::class, 'save'])->name('stats.save');
 });

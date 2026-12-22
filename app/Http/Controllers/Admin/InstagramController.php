@@ -73,7 +73,7 @@ class InstagramController extends Controller
             if ($action === 'refresh') { $api->refresh($account); }
             if ($action === 'subscribe') { $api->subscribe($account); $account->update(['subscribed' => true]); }
             if ($action === 'toggle') {
-                if (!$account->enabled && (!$api->configured() || !$account->subscribed || $account->expires_at->isPast())) {
+                if (!$account->enabled && (!$api->configured() || !$account->subscribed || $account->tokenExpired())) {
                     return $this->back('error', 'تأكدي من جاهزية الربط والاشتراك وانتهاء صلاحية الرمز قبل التفعيل.');
                 }
                 $account->update(['enabled' => !$account->enabled]);
@@ -85,7 +85,7 @@ class InstagramController extends Controller
     public function media(InstagramApi $api)
     {
         $account = $this->account();
-        abort_unless($account && !$account->expires_at->isPast(), 409);
+        abort_unless($account && !$account->tokenExpired(), 409);
         try { return response()->json(['data' => $api->media($account)]); }
         catch (Throwable) { return response()->json(['message' => 'تعذر تحميل المنشورات من Instagram.'], 502); }
     }

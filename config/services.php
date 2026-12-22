@@ -38,6 +38,8 @@ return [
     'instagram' => [
         'app_id' => env('INSTAGRAM_APP_ID'),
         'app_secret' => env('INSTAGRAM_APP_SECRET'),
+        'login_config_id' => env('INSTAGRAM_LOGIN_CONFIG_ID'),
+        'expected_account_id' => env('INSTAGRAM_EXPECTED_ACCOUNT_ID'),
         'webhook_secret' => env('INSTAGRAM_WEBHOOK_SECRET'),
         'verify_token' => env('INSTAGRAM_VERIFY_TOKEN'),
         'redirect_uri' => env('INSTAGRAM_REDIRECT_URI'),

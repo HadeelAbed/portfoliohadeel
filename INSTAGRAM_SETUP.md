@@ -42,3 +42,26 @@ The shared `public/css/hadeel-brand.css` applies #f2efe9, #9f576f, #b96d88, the 
 Open `/admin/content-studio`. The basic generator runs locally in the browser and never calls an AI provider. Drafts remain local to the browser. Once the Instagram account has granted `instagram_business_manage_insights`, load recent Reels to compare observed metrics. Missing metrics are shown as unavailable, not zero. The six-Reel sample and its cumulative metrics do not establish causal explanations for performance, and Meta may delay insights. Add any relevant context manually before generating.
 
 For optional AI generation create a Gemini API key from Google AI Studio, keep billing disabled if you want only eligible free-tier usage, and add `CONTENT_STUDIO_GEMINI_KEY` and optionally `CONTENT_STUDIO_GEMINI_MODEL` to the server `.env`. Clear the configuration cache if enabled. Never expose the key to the browser. The user explicitly opts in to sending their chosen brief and contextual metrics to the provider for each generation; free-tier usage and privacy terms are subject to Google's policies. No live AI call has been verified without a real credential or outbound hosting access.
+
+## Unified Login (new Meta accounts)
+
+The dashboard's Unified Login URL requires a Facebook Login for Business configuration ID.
+Set the following server-side values for the intended professional account (never disclose secrets):
+
+- INSTAGRAM_APP_ID: Meta app ID.
+- INSTAGRAM_APP_SECRET: Meta app secret, used for code exchange and webhook signature verification.
+- INSTAGRAM_LOGIN_CONFIG_ID: configuration ID from API setup with Unified login.
+- INSTAGRAM_EXPECTED_ACCOUNT_ID: Instagram account ID in the setup page (not the username).
+- INSTAGRAM_VERIFY_TOKEN: choose a unique random secret for the callback verification.
+- INSTAGRAM_WEBHOOK_SECRET: leave empty for Unified Login to use the Meta app secret.
+- INSTAGRAM_REDIRECT_URI: the exact registered redirect URI if necessary.
+
+Run the new migration before connecting. On hosts without CLI, the administrator may apply the
+equivalent schema change via a private database administration interface: nullable expires_at
+timestamp and login_mode VARCHAR(20) NOT NULL DEFAULT 'instagram' in instagram_accounts.
+Do not use the old Instagram-specific credentials for Unified Login. The app discovers the
+Instagram assets assigned to the system-user token and rejects any other account. Non-expiring
+tokens have a null expiry; authorization can still be revoked by Meta or the user.
+Configure the app-level Instagram webhook callback, verify it and subscribe to comments and
+messages first; the application then subscribes the intended Instagram account. A separate live
+test is required. Keep automation disabled until this succeeds.

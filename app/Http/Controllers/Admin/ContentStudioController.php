@@ -21,7 +21,7 @@ class ContentStudioController extends Controller
     public function insights(Request $request, InstagramApi $api)
     {
         $account = InstagramAccount::first();
-        if (!$account || $account->expires_at->isPast()) {
+        if (!$account || $account->tokenExpired()) {
             return response()->json(['message' => 'اربطي حساب إنستغرام أو جددي صلاحية الاتصال أولًا.'], 409);
         }
         $cache = $request->session()->get('content_studio_insights');

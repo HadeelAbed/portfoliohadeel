@@ -13,7 +13,18 @@ class InstagramApi
     public function configured(): bool
     {
         return filled(config('services.instagram.app_id')) && filled(config('services.instagram.app_secret'))
-            && filled(config('services.instagram.verify_token')) && filled(config('services.instagram.webhook_secret'));
+            && filled(config('services.instagram.verify_token')) && filled($this->webhookSecret())
+            && (!$this->unified() || filled(config('services.instagram.expected_account_id')));
+    }
+
+    public function unified(): bool
+    {
+        return filled(config('services.instagram.login_config_id'));
+    }
+
+    public function webhookSecret(): string
+    {
+        return (string) (config('services.instagram.webhook_secret') ?: ($this->unified() ? config('services.instagram.app_secret') : ''));
     }
 
     public function redirectUri(): string
@@ -23,19 +34,30 @@ class InstagramApi
 
     public function authorizationUrl(string $state): string
     {
+        if ($this->unified()) {
+            return 'https://www.facebook.com/dialog/oauth?'.http_build_query([
+                'client_id' => config('services.instagram.app_id'), 'config_id' => config('services.instagram.login_config_id'),
+                'display' => 'popup', 'override_default_response_type' => 'true',
+                'redirect_uri' => $this->redirectUri(), 'response_type' => 'code', 'state' => $state, 'prompt' => 'login',
+            ], '', '&', PHP_QUERY_RFC3986);
+        }
         return 'https://www.instagram.com/oauth/authorize?'.http_build_query([
             'client_id' => config('services.instagram.app_id'), 'redirect_uri' => $this->redirectUri(),
             'response_type' => 'code', 'scope' => self::SCOPES, 'state' => $state,
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
-    private function base(): string
+    private function base(?InstagramAccount $account = null): string
     {
-        return 'https://graph.instagram.com/'.config('services.instagram.version');
+        $unified = $account ? $account->usesUnifiedLogin() : $this->unified();
+        return ($unified ? 'https://graph.facebook.com/' : 'https://graph.instagram.com/').config('services.instagram.version');
     }
 
     public function exchange(string $code): array
     {
+        if ($this->unified()) {
+            return $this->exchangeUnified($code);
+        }
         $short = Http::asForm()->timeout(12)->post('https://api.instagram.com/oauth/access_token', [
             'client_id' => config('services.instagram.app_id'), 'client_secret' => config('services.instagram.app_secret'),
             'grant_type' => 'authorization_code', 'redirect_uri' => $this->redirectUri(), 'code' => $code,
@@ -50,12 +72,31 @@ class InstagramApi
         $me = Http::withToken($token)->timeout(10)->get($this->base().'/me', ['fields' => 'user_id,username'])->throw()->json();
         if (empty($me['user_id']) || empty($me['username'])) { throw new RuntimeException('Missing account details'); }
         return ['instagram_id' => (string) $me['user_id'], 'username' => $me['username'],
-            'access_token' => $token, 'expires_at' => now()->addSeconds((int) $long['expires_in'])];
+            'access_token' => $token, 'expires_at' => now()->addSeconds((int) $long['expires_in']), 'login_mode' => 'instagram'];
+    }
+
+    private function exchangeUnified(string $code): array
+    {
+        $result = Http::timeout(12)->get($this->base().'/oauth/access_token', [
+            'client_id' => config('services.instagram.app_id'), 'client_secret' => config('services.instagram.app_secret'),
+            'redirect_uri' => $this->redirectUri(), 'code' => $code,
+        ])->throw()->json();
+        $token = $result['access_token'] ?? null;
+        if (!is_string($token) || $token === '') { throw new RuntimeException('Missing system user token'); }
+        $expected = (string) config('services.instagram.expected_account_id');
+        $accounts = Http::withToken($token)->timeout(10)->get($this->base().'/me/assigned_instagram_accounts', [
+            'fields' => 'id,username', 'limit' => 100,
+        ])->throw()->json('data') ?? [];
+        $account = collect($accounts)->first(fn ($item) => (string) ($item['id'] ?? '') === $expected && filled($item['username'] ?? null));
+        if (!$account || $expected === '') { throw new RuntimeException('Intended Instagram account not assigned'); }
+        $expires = (int) ($result['expires_in'] ?? 0);
+        return ['instagram_id' => $expected, 'username' => $account['username'], 'access_token' => $token,
+            'expires_at' => $expires > 0 ? now()->addSeconds($expires) : null, 'login_mode' => 'unified'];
     }
 
     public function subscribe(InstagramAccount $account): void
     {
-        $result = Http::withToken($account->access_token)->timeout(10)->post($this->base().'/'.$account->instagram_id.'/subscribed_apps', [
+        $result = Http::withToken($account->access_token)->timeout(10)->post($this->base($account).'/'.$account->instagram_id.'/subscribed_apps', [
             'subscribed_fields' => 'comments,messages',
         ])->throw()->json();
         if (($result['success'] ?? false) !== true) { throw new RuntimeException('Subscription not confirmed'); }
@@ -63,7 +104,7 @@ class InstagramApi
 
     public function media(InstagramAccount $account): array
     {
-        return Http::withToken($account->access_token)->timeout(8)->get($this->base().'/'.$account->instagram_id.'/media', [
+        return Http::withToken($account->access_token)->timeout(8)->get($this->base($account).'/'.$account->instagram_id.'/media', [
             'fields' => 'id,caption,media_type,media_product_type,permalink,timestamp', 'limit' => 50,
         ])->throw()->json('data') ?? [];
     }
@@ -78,7 +119,7 @@ class InstagramApi
             $values = array_fill_keys($metrics, null);
             $status = 'available';
             try {
-                $endpoint = $this->base().'/'.$reel['id'].'/insights';
+                $endpoint = $this->base($account).'/'.$reel['id'].'/insights';
                 $response = Http::withToken($account->access_token)->timeout(3)->get($endpoint, ['metric' => implode(',', $metrics)]);
                 // Some accounts do not expose the watch-time/skip-rate metrics. Preserve core insights.
                 if (!$response->successful()) {
@@ -104,6 +145,13 @@ class InstagramApi
 
     public function refresh(InstagramAccount $account): void
     {
+        if ($account->usesUnifiedLogin()) {
+            $me = Http::withToken($account->access_token)->timeout(10)->get($this->base($account).'/'.$account->instagram_id, [
+                'fields' => 'id,username',
+            ])->throw()->json();
+            if ((string) ($me['id'] ?? '') !== $account->instagram_id) { throw new RuntimeException('Account access not confirmed'); }
+            return;
+        }
         $result = Http::timeout(10)->get('https://graph.instagram.com/refresh_access_token', [
             'grant_type' => 'ig_refresh_token', 'access_token' => $account->access_token,
         ])->throw()->json();
@@ -113,7 +161,7 @@ class InstagramApi
 
     public function send(InstagramAccount $account, array $recipient, string $text): void
     {
-        $result = Http::withToken($account->access_token)->timeout(5)->post($this->base().'/'.$account->instagram_id.'/messages', [
+        $result = Http::withToken($account->access_token)->timeout(5)->post($this->base($account).'/'.$account->instagram_id.'/messages', [
             'recipient' => $recipient, 'message' => ['text' => $text],
         ])->throw()->json();
         if (empty($result['message_id'])) { throw new RuntimeException('Message not confirmed'); }
@@ -121,7 +169,7 @@ class InstagramApi
 
     public function replyToComment(InstagramAccount $account, string $commentId, string $text): void
     {
-        $result = Http::withToken($account->access_token)->timeout(5)->post($this->base().'/'.$commentId.'/replies', ['message' => $text])->throw()->json();
+        $result = Http::withToken($account->access_token)->timeout(5)->post($this->base($account).'/'.$commentId.'/replies', ['message' => $text])->throw()->json();
         if (empty($result['id'])) { throw new RuntimeException('Comment reply not confirmed'); }
     }
 }

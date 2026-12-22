@@ -530,7 +530,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=9">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('admin-theme-v3') || 'light'; } catch (e) {}</script>
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>

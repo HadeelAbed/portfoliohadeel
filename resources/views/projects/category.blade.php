@@ -313,7 +313,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=9">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>

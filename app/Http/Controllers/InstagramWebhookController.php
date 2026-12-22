@@ -22,13 +22,13 @@ class InstagramWebhookController extends Controller
 
     public function receive(Request $request, InstagramApi $api)
     {
-        $secret = (string) config('services.instagram.webhook_secret');
+        $secret = $api->webhookSecret();
         $signature = 'sha256='.hash_hmac('sha256', $request->getContent(), $secret);
         abort_unless($secret !== '' && hash_equals($signature, (string) $request->header('X-Hub-Signature-256')), 403);
         if ($request->input('object') !== 'instagram') { return response('OK'); }
         foreach ($request->input('entry', []) as $entry) {
             $account = InstagramAccount::where('instagram_id', (string) ($entry['id'] ?? ''))->where('enabled', true)->where('subscribed', true)->first();
-            if (!$account || $account->expires_at->isPast()) { continue; }
+            if (!$account || $account->tokenExpired()) { continue; }
             foreach ($entry['changes'] ?? [] as $change) {
                 if (($change['field'] ?? '') !== 'comments') { continue; }
                 $v = $change['value'] ?? [];

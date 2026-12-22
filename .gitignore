@@ -28,6 +28,10 @@ deploy.ps1
 /fix_storage.php
 /jsonld-*.txt
 /sitemap-live.xml
+/portrait-source/
+/instagram-unified-*.zip
+/portfolio-*-update.zip
+/__pycache__
 /public/uploads
 Homestead.json
 Homestead.yaml

@@ -1253,7 +1253,7 @@ background: linear-gradient(135deg, #713b58, #b96d88);
         }
 
     </style>
-    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=10">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
@@ -1301,20 +1301,12 @@ background: linear-gradient(135deg, #713b58, #b96d88);
     <!-- HERO -->
     <section class="hero" id="hero">
         <div class="dot-pattern"></div>
-            @php
-                $heroPhoto = null;
-                foreach (['hero.jpg', 'hero.jpeg', 'hero.png', 'hero.webp', 'profile.jpg', 'profile.png'] as $heroCandidate) {
-                    if (\Illuminate\Support\Facades\Storage::disk('public')->exists($heroCandidate) || is_file(public_path('uploads/' . $heroCandidate))) {
-                        $heroPhoto = asset('uploads/' . $heroCandidate);
-                        break;
-                    }
-                }
-            @endphp
-        <div class="hero-content {{ $heroPhoto ? '' : 'hero-solo' }}">
+            @php $heroPhoto = \App\Support\HeroPhoto::url(); @endphp
+        <div class="hero-content hero-editorial {{ $heroPhoto ? '' : 'hero-solo' }}">
             <div class="hero-left">
-                <h1 class="hero-title fade-in">{{ __('hi_im') }}</h1>
+                <p class="hero-title fade-in">{{ __('hi_im') }}</p>
                 <div class="fade-in">
-                    <span class="hero-name hero-name-dark" id="heroName">{{ __('هديل عبد') }}</span>
+                    <h1 class="hero-name hero-name-dark" id="heroName">{{ __('هديل عبد') }}</h1>
                 </div>
                 <p class="hero-desc fade-in">
                     {{ __('hero_desc') }}
@@ -1334,21 +1326,25 @@ background: linear-gradient(135deg, #713b58, #b96d88);
                     <a href="mailto:hadeeliug@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
                     <a href="https://wa.me/972594875014" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
                 </div>
+                <div class="hero-metrics" aria-label="{{ app()->getLocale() === 'ar' ? 'نبذة عن خبرتي' : 'Experience at a glance' }}">
+                    <div class="hero-metric fade-in">
+                        <strong dir="ltr">{{ $stats['projects'] }}+</strong>
+                        <span>{{ __('projects_done') }}</span>
+                    </div>
+                    <div class="hero-metric fade-in">
+                        <strong dir="ltr">{{ $stats['years'] }}+</strong>
+                        <span>{{ __('years_experience') }}</span>
+                    </div>
+                </div>
             </div>
             @if($heroPhoto)
             <div class="hero-right fade-in">
                 <figure class="hero-portrait">
                     <img src="{{ $heroPhoto }}" alt="{{ __('هديل عبد') }} — {{ __('specialty_val') }}" loading="eager" fetchpriority="high" decoding="async" />
-                    <figcaption class="hero-portrait-caption">
-                        <div class="hero-portrait-meta">
-                            <span class="hero-portrait-role">Full Stack Developer</span>
-                            <h2 class="hero-portrait-name">{{ __('هديل عبد') }}</h2>
-                        </div>
-                        <span class="hero-portrait-status"><span class="ping-dot"><span></span></span> {{ __('available_for_work') }}</span>
-                    </figcaption>
                 </figure>
             </div>
             @endif
+
         </div>
         <div class="tech-stack">
             <div class="tech-marquee" id="techMarquee">
