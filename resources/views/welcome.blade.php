@@ -1246,7 +1246,7 @@ background: linear-gradient(135deg, #713b58, #b96d88);
         }
 
     </style>
-    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=11">
+    <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=13">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
 </head>
 <body>
