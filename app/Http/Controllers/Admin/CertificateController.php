@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\Setting;
 use App\Support\ImageUploadOptimizer;
+use App\Support\MediaData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -62,11 +63,13 @@ class CertificateController extends Controller
             $newImage = ImageUploadOptimizer::store($request->file('image'), 'certificates');
             if ($certificate->image && $certificate->image !== $newImage) {
                 Storage::disk('public')->delete($certificate->image);
+                MediaData::forget($certificate->image);
             }
             $data['image'] = $newImage;
         } elseif ($request->boolean('remove_image')) {
             if ($certificate->image) {
                 Storage::disk('public')->delete($certificate->image);
+                MediaData::forget($certificate->image);
             }
             $data['image'] = null;
         }
@@ -79,6 +82,7 @@ class CertificateController extends Controller
     {
         if ($certificate->image) {
             Storage::disk('public')->delete($certificate->image);
+            MediaData::forget($certificate->image);
         }
         $certificate->delete();
         return redirect()->route('admin.certificates.index')->with('success', __('admin_flash_deleted'));

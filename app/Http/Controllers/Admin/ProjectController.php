@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Setting;
 use App\Support\ImageUploadOptimizer;
+use App\Support\MediaData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -99,11 +100,13 @@ class ProjectController extends Controller
             $newImage = ImageUploadOptimizer::store($request->file('image'), 'projects');
             if ($project->image && $project->image !== $newImage) {
                 Storage::disk('public')->delete($project->image);
+                MediaData::forget($project->image);
             }
             $data['image'] = $newImage;
         } elseif ($request->boolean('remove_image')) {
             if ($project->image) {
                 Storage::disk('public')->delete($project->image);
+                MediaData::forget($project->image);
             }
             $data['image'] = null;
         }
@@ -125,6 +128,7 @@ class ProjectController extends Controller
         if ($request->has('remove_images')) {
             $remove = (array) $request->input('remove_images');
             Storage::disk('public')->delete($remove);
+            MediaData::forget($remove);
             $gallery = array_values(array_filter($gallery, fn($img) => !in_array($img, $remove)));
         }
         if ($request->hasFile('images')) {
@@ -152,9 +156,11 @@ class ProjectController extends Controller
     {
         if ($project->image) {
             Storage::disk('public')->delete($project->image);
+            MediaData::forget($project->image);
         }
         foreach ($project->images ?? [] as $img) {
             Storage::disk('public')->delete($img);
+            MediaData::forget($img);
         }
         if ($project->pdf) {
             Storage::disk('public')->delete($project->pdf);

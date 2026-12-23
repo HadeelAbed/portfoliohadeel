@@ -360,11 +360,11 @@
                 @forelse($projects as $index => $project)
                     @php
                         $gallery = collect();
-                        if ($project->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($project->image)) {
+                        if ($project->image && \App\Support\Media::exists($project->image)) {
                             $gallery->push(\App\Support\Media::url($project->image));
                         }
                         foreach (($project->images ?? []) as $gImg) {
-                            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($gImg)) {
+                            if (\App\Support\Media::exists($gImg)) {
                                 $gallery->push(\App\Support\Media::url($gImg));
                             }
                         }

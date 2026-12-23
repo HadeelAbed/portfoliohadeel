@@ -68,7 +68,7 @@
             <label for="image">{{ __('admin_image') }}</label>
             @if($project->image)
                 <div style="margin-bottom:0.75rem">
-                    <img src="{{ asset('uploads/' . $project->image) }}" alt="{{ __('admin_existing_image') }}" style="max-width:200px;border-radius:8px;border:1px solid var(--border)">
+                    <img src="{{ \App\Support\Media::url($project->image) }}" alt="{{ __('admin_existing_image') }}" style="max-width:200px;border-radius:8px;border:1px solid var(--border)">
                 </div>
                 <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem">
                     <input type="checkbox" name="remove_image" value="1"> {{ __('admin_remove_image') }}
@@ -87,7 +87,7 @@
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem">
                     @foreach($project->images as $key => $image)
                         <div style="text-align:center">
-                            <img src="{{ asset('uploads/' . $image) }}" alt="Gallery {{ $loop->iteration }}" style="width:110px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                            <img src="{{ \App\Support\Media::url($image) }}" alt="Gallery {{ $loop->iteration }}" style="width:110px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
                             <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;color:var(--text-secondary);margin-top:0.35rem;justify-content:center">
                                 <input type="checkbox" name="remove_images[]" value="{{ $image }}"> {{ __('admin_delete') }}
                             </label>

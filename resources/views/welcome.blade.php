@@ -1450,11 +1450,11 @@ background: linear-gradient(135deg, #713b58, #b96d88);
                             $projectLayoutIndexes[$project->category]++;
                         }
                         $gallery = collect();
-                        if ($project->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($project->image)) {
+                        if ($project->image && \App\Support\Media::exists($project->image)) {
                             $gallery->push(\App\Support\Media::url($project->image));
                         }
                         foreach (($project->images ?? []) as $gImg) {
-                            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($gImg)) {
+                            if (\App\Support\Media::exists($gImg)) {
                                 $gallery->push(\App\Support\Media::url($gImg));
                             }
                         }
@@ -1637,7 +1637,7 @@ background: linear-gradient(135deg, #713b58, #b96d88);
             <div class="education-grid">
                 @forelse($certificates as $certificate)
                     <div class="edu-card fade-in">
-                        @if($certificate->image)
+                        @if($certificate->image && \App\Support\Media::exists($certificate->image))
                             <img src="{{ \App\Support\Media::url($certificate->image) }}" alt="{{ $certificate->title }}" class="edu-cert-img" loading="lazy" decoding="async" onclick="currentGallery=[this.src];openLightbox(0)" onerror="this.remove()">
                         @endif
                         <div class="edu-card-header">

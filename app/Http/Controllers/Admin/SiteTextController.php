@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\SiteText;
 use App\Support\HeroPhoto;
 use App\Support\ImageUploadOptimizer;
+use App\Support\MediaData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -71,11 +72,13 @@ class SiteTextController extends Controller
             Setting::set('hero_photo', $path);
         } catch (\Throwable $e) {
             $disk->delete($path);
+            MediaData::forget($path);
             throw $e;
         }
 
         if (HeroPhoto::isManaged($previous) && $previous !== $path) {
             $disk->delete($previous);
+            MediaData::forget($previous);
         }
 
         return back()->with('success', 'تم تحديث صورة البورتفليو.');
@@ -88,6 +91,7 @@ class SiteTextController extends Controller
         Setting::set('hero_photo', '');
         if (HeroPhoto::isManaged($previous)) {
             Storage::disk('public')->delete($previous);
+            MediaData::forget($previous);
         }
 
         return back()->with('success', 'تم إخفاء صورة البورتفليو.');

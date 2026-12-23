@@ -12,7 +12,7 @@ final class HeroPhoto
         $selected = Setting::get('hero_photo');
 
         if ($selected !== null) {
-            return self::isManaged($selected) && Storage::disk('public')->exists($selected)
+            return self::isManaged($selected) && Media::exists($selected)
                 ? Media::url($selected)
                 : null;
         }

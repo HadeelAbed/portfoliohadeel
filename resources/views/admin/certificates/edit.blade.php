@@ -56,7 +56,7 @@
             <label for="image">{{ __('admin_image') }}</label>
             @if($certificate->image)
                 <div style="margin-bottom:0.75rem">
-                    <img src="{{ asset('uploads/' . $certificate->image) }}" alt="{{ __('admin_existing_image') }}" style="max-width:220px;border-radius:8px;border:1px solid var(--border)">
+                    <img src="{{ \App\Support\Media::url($certificate->image) }}" alt="{{ __('admin_existing_image') }}" style="max-width:220px;border-radius:8px;border:1px solid var(--border)">
                 </div>
                 <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem">
                     <input type="checkbox" name="remove_image" value="1"> {{ __('admin_remove_image') }}
