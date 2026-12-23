@@ -1798,16 +1798,16 @@ background: linear-gradient(135deg, #713b58, #b96d88);
     </footer>
 
     <!-- BACK TO TOP -->
-    <button class="back-to-top" id="backToTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button class="back-to-top" id="backToTop" aria-label="Back to top" onclick="scrollToSection('hero')">↑</button>
 
     <!-- FLOATING DOCK -->
     <div class="dock glass-panel" id="dock">
-        <div class="dock-item" onclick="scrollTo('hero')"><span class="dock-label">Home</span><span class="dock-icon"><i class="fas fa-home"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('about')"><span class="dock-label">About</span><span class="dock-icon"><i class="fas fa-user"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('services')"><span class="dock-label">Services</span><span class="dock-icon"><i class="fas fa-briefcase"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('projects')"><span class="dock-label">Projects</span><span class="dock-icon"><i class="fas fa-folder"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('skills')"><span class="dock-label">Skills</span><span class="dock-icon"><i class="fas fa-code"></i></span></div>
-        <div class="dock-item" onclick="scrollTo('contact')"><span class="dock-label">Contact</span><span class="dock-icon"><i class="fas fa-envelope"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('hero')"><span class="dock-label">Home</span><span class="dock-icon"><i class="fas fa-home"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('about')"><span class="dock-label">About</span><span class="dock-icon"><i class="fas fa-user"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('services')"><span class="dock-label">Services</span><span class="dock-icon"><i class="fas fa-briefcase"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('projects')"><span class="dock-label">Projects</span><span class="dock-icon"><i class="fas fa-folder"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('skills')"><span class="dock-label">Skills</span><span class="dock-icon"><i class="fas fa-code"></i></span></div>
+        <div class="dock-item" onclick="scrollToSection('contact')"><span class="dock-label">Contact</span><span class="dock-icon"><i class="fas fa-envelope"></i></span></div>
     </div>
 
     <!-- PROJECT MODAL -->
@@ -1891,8 +1891,8 @@ background: linear-gradient(135deg, #713b58, #b96d88);
             }
         }
 
-        // Scroll to section
-        function scrollTo(id) {
+        // Scroll to section (do not name this scrollTo: it would override window.scrollTo)
+        function scrollToSection(id) {
             document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             document.querySelector('.nav')?.classList.remove('mobile-open');
         }
