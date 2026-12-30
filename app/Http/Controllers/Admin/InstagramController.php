@@ -7,6 +7,7 @@ use App\Models\InstagramAccount;
 use App\Models\InstagramEvent;
 use App\Models\InstagramRule;
 use App\Support\InstagramApi;
+use App\Support\InstagramAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Throwable;
@@ -21,9 +22,12 @@ class InstagramController extends Controller
         abort_unless(hash_equals((string) $request->session()->token(), (string) $request->input('_token')), 419);
     }
 
-    public function dashboard(InstagramApi $api)
+    public function dashboard(Request $request, InstagramApi $api)
     {
         $account = $this->account();
+        if ($request->query('tab') === 'analytics') {
+            return view('admin.instagram.analytics', compact('account'));
+        }
         $rules = $account ? InstagramRule::where('instagram_account_id', $account->id)->latest()->get() : collect();
         $events = $account ? InstagramEvent::where('instagram_account_id', $account->id)->latest()->limit(30)->get() : collect();
         $counts = $account ? InstagramEvent::where('instagram_account_id', $account->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status') : collect();
@@ -62,6 +66,9 @@ class InstagramController extends Controller
     public function accountAction(Request $request, InstagramApi $api)
     {
         $this->csrf($request);
+        if ($request->input('action') === 'import_token') {
+            return $this->importToken($request, $api);
+        }
         $action = $request->validate(['action' => 'required|in:subscribe,refresh,toggle,disconnect'])['action'];
         $account = $this->account();
         abort_unless($account, 404);
@@ -82,10 +89,66 @@ class InstagramController extends Controller
         } catch (Throwable) { return $this->back('error', 'تعذر تحديث الحساب من Meta.'); }
     }
 
-    public function media(InstagramApi $api)
+    private function importToken(Request $request, InstagramApi $api)
+    {
+        // Do not use validation that flashes old input: the secret must never enter the session.
+        $input = $request->input('access_token');
+        $token = is_string($input) ? trim($input) : '';
+        if (!preg_match('/\A[\x21-\x7e]{20,4096}\z/D', $token)) {
+            return $this->back('error', 'أدخلي رمز الوصول كاملاً من Meta. لم يتم تغيير الربط الحالي.');
+        }
+        $existing = $this->account();
+        if ($existing && $existing->instagram_id !== (string) config('services.instagram.expected_account_id')) {
+            return $this->back('error', 'الحساب الحالي لا يطابق الحساب المحدد في الإعدادات. لم يتم تغييره.');
+        }
+        try {
+            $data = $api->inspectUnifiedToken($token);
+            InstagramAccount::updateOrCreate(['instagram_id' => $data['instagram_id']], $data + ['enabled' => false, 'subscribed' => true]);
+            return $this->back('success', 'تم التحقق من الرمز والحساب والمنشورات والاشتراك، وحفظ الرمز مشفراً. الأتمتة متوقفة لحين الاختبار.');
+        } catch (Throwable $e) {
+            $message = match ($e->getMessage()) {
+                'manual_config' => 'إعدادات Unified Login غير مكتملة.',
+                'manual_token' => 'الرمز غير صالح أو صادر لتطبيق آخر أو انتهت صلاحيته.',
+                'manual_scopes' => 'الرمز لا يتضمن صلاحيات Instagram الأساسية والتعليقات والرسائل.',
+                'manual_account' => 'الرمز لا يتيح الوصول إلى حساب Instagram المطلوب.',
+                default => 'تعذر فحص الرمز أو تحميل المنشورات أو تأكيد اشتراك الأحداث من Meta.',
+            };
+            // Only numeric Meta diagnostic codes are safe to show. Never display the exception or token.
+            if ($e instanceof \Illuminate\Http\Client\RequestException) {
+                $code = $e->response->json('error.code');
+                $subcode = $e->response->json('error.error_subcode');
+                if (is_int($code)) { $message .= ' (Meta: '.$code.(is_int($subcode) ? '/'.$subcode : '').')'; }
+            }
+            return $this->back('error', $message.' لم يتم حفظ الرمز أو تغيير الربط الحالي.');
+        }
+    }
+
+    public function media(Request $request, InstagramApi $api, InstagramAnalytics $analytics)
     {
         $account = $this->account();
         abort_unless($account && !$account->tokenExpired(), 409);
+        if ($request->has('analytics')) {
+            $kind = $request->query('analytics');
+            $days = $request->query('days', '7');
+            abort_unless(in_array($days, ['7', '30'], true) && in_array($kind, ['profile','overview','engagement','trend','growth','reach_audience','country','age','gender','media','item'], true), 422);
+            $id = $request->query('id', '');
+            if ($kind === 'item') { abort_unless(is_string($id) && preg_match('/\A[0-9]{1,64}\z/D', $id), 422); }
+            try {
+                $data = match ($kind) {
+                    'profile' => $analytics->profile($account),
+                    'overview', 'engagement' => $analytics->overview($account, (int) $days, $kind === 'engagement'),
+                    'trend' => $analytics->trend($account, (int) $days),
+                    'media' => $analytics->media($account),
+                    'item' => $analytics->item($account, $id),
+                    default => $analytics->breakdown($account, (int) $days, $kind),
+                };
+                if ($kind === 'item' && $data === null) { return response()->json(['status'=>'not_found'], 404); }
+                return response()->json(['data'=>$data,'fetched_at'=>now()->toIso8601String()])->header('Cache-Control','no-store');
+            } catch (Throwable $e) {
+                $code = $e instanceof \Illuminate\Http\Client\RequestException ? $e->response->json('error.code') : null;
+                return response()->json(['status'=>'unavailable','meta_code'=>is_int($code) ? $code : null], 502)->header('Cache-Control','no-store');
+            }
+        }
         try { return response()->json(['data' => $api->media($account)]); }
         catch (Throwable) { return response()->json(['message' => 'تعذر تحميل المنشورات من Instagram.'], 502); }
     }

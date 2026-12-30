@@ -91,4 +91,37 @@ class InstagramUnifiedLoginTest extends TestCase
         Http::assertSentCount(4);
         $this->assertNull($account->fresh()->expires_at);
     }
+
+    public function test_manual_token_is_verified_and_encrypted_before_replacing_existing_token(): void
+    {
+        $account = InstagramAccount::create(['instagram_id'=>'1001','username'=>'hadeel','access_token'=>'old-token','expires_at'=>null,'login_mode'=>'unified','enabled'=>true,'subscribed'=>true]);
+        $token = 'new-test-access-token-1234567';
+        Http::fake([
+            'https://graph.facebook.com/v27.0/debug_token*' => Http::response(['data'=>['is_valid'=>true,'app_id'=>'1234','expires_at'=>now()->addDays(30)->timestamp,'scopes'=>['instagram_basic','instagram_manage_comments','instagram_manage_messages']]]),
+            'https://graph.facebook.com/v27.0/1001?*' => Http::response(['id'=>'1001','username'=>'hadeel']),
+            'https://graph.facebook.com/v27.0/1001/media*' => Http::response(['data'=>[]]),
+            'https://graph.facebook.com/v27.0/1001/subscribed_apps' => Http::response(['success'=>true]),
+        ]);
+        $this->withSession(['admin_id'=>1,'_token'=>'csrf'])->post('/admin/instagram/account', ['_token'=>'csrf','action'=>'import_token','access_token'=>$token])->assertRedirect('/admin/instagram');
+        $this->assertSame($token, $account->fresh()->access_token);
+        $this->assertNotSame($token, DB::table('instagram_accounts')->value('access_token'));
+        $this->assertFalse($account->fresh()->enabled);
+        $this->assertTrue($account->fresh()->subscribed);
+        $this->assertNotNull($account->fresh()->expires_at);
+        $this->assertNull(session()->getOldInput('access_token'));
+        $this->get('/admin/instagram')->assertOk()->assertDontSee($token);
+        Http::assertSentCount(4);
+    }
+
+    public function test_manual_token_failure_preserves_existing_account_and_does_not_flash_secret(): void
+    {
+        $account = InstagramAccount::create(['instagram_id'=>'1001','username'=>'hadeel','access_token'=>'old-token','expires_at'=>null,'login_mode'=>'unified','enabled'=>false,'subscribed'=>true]);
+        $token = 'invalid-access-token-12345678';
+        Http::fake(['https://graph.facebook.com/v27.0/debug_token*'=>Http::response(['data'=>['is_valid'=>true,'app_id'=>'5678','scopes'=>[]]])]);
+        $this->withSession(['admin_id'=>1,'_token'=>'csrf'])->post('/admin/instagram/account', ['_token'=>'csrf','action'=>'import_token','access_token'=>$token])->assertRedirect('/admin/instagram');
+        $this->assertSame('old-token', $account->fresh()->access_token);
+        $this->assertNull(session()->getOldInput('access_token'));
+        $this->get('/admin/instagram')->assertOk()->assertDontSee($token);
+        Http::assertSentCount(1);
+    }
 }

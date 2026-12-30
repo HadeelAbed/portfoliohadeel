@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\InstagramAccount;
 use App\Support\InstagramApi;
+use App\Support\WeeklyContentPlanner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -13,6 +14,20 @@ class ContentStudioController extends Controller
 {
     public function index()
     {
+        $request = request();
+        if ($request->query('tab') === 'weekly') {
+            $planner = app(WeeklyContentPlanner::class);
+            $currentWeek = $planner->currentWeek();
+            $week = $request->query('week', $currentWeek);
+            abort_unless(is_string($week) && $planner->validWeek($week), 422);
+            $variants = ['auto'=>$planner->find($week), 'ai'=>$planner->find($week,'ai')];
+            $variant = $request->query('variant', $variants['ai'] ? 'ai' : 'auto');
+            abort_unless(in_array($variant,['auto','ai'],true),422);
+            $plan = $variants[$variant];
+            $weeks = array_values(array_unique(array_merge([$currentWeek],$planner->weeks())));
+            $progress = $planner->progress($week,$variant);
+            return view('admin.content-studio.weekly',compact('currentWeek','week','variant','variants','plan','weeks','progress'));
+        }
         $account = InstagramAccount::first();
         $aiConfigured = filled(config('services.content_studio.gemini_key'));
         return view('admin.content-studio.index', compact('account', 'aiConfigured'));
@@ -42,6 +57,9 @@ class ContentStudioController extends Controller
     public function generate(Request $request)
     {
         abort_unless(hash_equals((string) $request->session()->token(), (string) $request->input('_token')), 419);
+        if ($request->input('mode') === 'weekly') {
+            return $this->weekly($request, app(WeeklyContentPlanner::class));
+        }
         $key = config('services.content_studio.gemini_key');
         if (!filled($key)) { return response()->json(['message' => 'لم يُضبط مفتاح Gemini بعد؛ يمكنك استخدام التوليد الأساسي مجانًا.'], 503); }
         $data = $request->validate([
@@ -76,5 +94,28 @@ class ContentStudioController extends Controller
         } catch (Throwable) {
             return response()->json(['message' => 'تعذّر التوليد بالذكاء الاصطناعي. قد يكون المفتاح أو حصة الاستخدام أو اتصال الاستضافة؛ التوليد الأساسي متاح دائمًا.'], 502);
         }
+    }
+
+    private function weekly(Request $request, WeeklyContentPlanner $planner)
+    {
+        $data=$request->validate(['action'=>'required|in:create,status,import','week'=>'required|string|max:10',
+            'variant'=>'nullable|in:auto,ai','slot'=>'nullable|integer|between:0,4','status'=>'nullable|in:planned,ready,published',
+            'plan'=>'nullable|string|max:55000']);
+        $week=$data['week'];
+        abort_unless($planner->validWeek($week),422);
+        $variant=$data['variant']??'auto';
+        if ($data['action']==='create') {
+            abort_unless($week===$planner->currentWeek(),422);
+            $planner->ensure($week);
+            return response()->json(['url'=>route('admin.content-studio.index',['tab'=>'weekly','week'=>$week,'variant'=>'auto'])]);
+        }
+        if ($data['action']==='import') {
+            abort_unless(is_string($data['plan']??null),422);
+            $planner->import($week,$data['plan']);
+            return response()->json(['url'=>route('admin.content-studio.index',['tab'=>'weekly','week'=>$week,'variant'=>'ai'])]);
+        }
+        abort_unless(isset($data['slot'],$data['status']) && $planner->find($week,$variant),422);
+        $planner->setProgress($week,$variant,(int)$data['slot'],$data['status']);
+        return response()->json(['status'=>$data['status']]);
     }
 }

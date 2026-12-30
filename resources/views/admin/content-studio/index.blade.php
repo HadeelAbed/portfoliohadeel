@@ -7,6 +7,7 @@
 </style>
 <div class="studio" id="content-studio" data-insights-url="{{ route('admin.content-studio.insights') }}" data-generate-url="{{ route('admin.content-studio.generate') }}" data-csrf="{{ csrf_token() }}" data-connected="{{ $account && !$account->tokenExpired() ? '1' : '0' }}" data-ai="{{ $aiConfigured ? '1' : '0' }}">
     <header class="studio-head"><div><h1>استوديو المحتوى</h1><p>حلّلي ريلزك، واختاري فكرتك التالية، وجهّزي نصًا يناسب أسلوبك قبل التصوير.</p></div><span class="studio-tag">@hadeel.abed.safiya</span></header>
+    <div class="studio-buttons" style="margin:0 0 20px"><a class="btn btn-primary" href="{{ route('admin.content-studio.index',['tab'=>'weekly']) }}">خطة المحتوى الأسبوعية</a></div>
     <section class="studio-card studio-top" aria-labelledby="cs-analytics-heading">
         <div class="studio-row"><div><h2 id="cs-analytics-heading">أداء الريلز</h2><p>آخر 6 ريلز متاحة من إنستغرام، لتحديد أفكار قابلة للاختبار.</p></div><div class="studio-buttons" style="margin-top:0">@if($account && !$account->tokenExpired())<button type="button" class="btn btn-primary" id="cs-fetch">تحميل الإحصاءات</button>@else<a href="{{ route('admin.instagram.index') }}" class="btn btn-outline">ربط إنستغرام</a>@endif</div></div>
         <div id="cs-insights-status" class="studio-state" role="status">@if(!$account || $account->tokenExpired()) الحساب غير مربوط بعد. تقدري تستخدمي مولّد المحتوى وتضيفي نتائج الريلز يدويًا أدناه.@else حسابك متصل. اضغطي تحميل الإحصاءات لقراءة الأداء الفعلي.@endif</div>

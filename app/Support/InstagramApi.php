@@ -94,6 +94,44 @@ class InstagramApi
             'expires_at' => $expires > 0 ? now()->addSeconds($expires) : null, 'login_mode' => 'unified'];
     }
 
+    /** Check a manually generated Unified Login token before replacing any stored credential. */
+    public function inspectUnifiedToken(string $token): array
+    {
+        $expected = (string) config('services.instagram.expected_account_id');
+        if (!$this->unified() || !$this->configured() || $expected === '') {
+            throw new RuntimeException('manual_config');
+        }
+        $appId = (string) config('services.instagram.app_id');
+        $appToken = $appId.'|'.config('services.instagram.app_secret');
+        $debug = Http::withToken($appToken)->timeout(10)->get($this->base().'/debug_token', [
+            'input_token' => $token,
+        ])->throw()->json('data');
+        if (!is_array($debug) || ($debug['is_valid'] ?? false) !== true || (string) ($debug['app_id'] ?? '') !== $appId) {
+            throw new RuntimeException('manual_token');
+        }
+        $scopes = $debug['scopes'] ?? [];
+        if (!is_array($scopes) || array_diff(['instagram_basic', 'instagram_manage_comments', 'instagram_manage_messages'], $scopes)) {
+            throw new RuntimeException('manual_scopes');
+        }
+        $deadlines = array_filter([(int) ($debug['expires_at'] ?? 0), (int) ($debug['data_access_expires_at'] ?? 0)], fn ($time) => $time > 0);
+        $expires = $deadlines ? min($deadlines) : null;
+        if ($expires !== null && $expires <= now()->timestamp) { throw new RuntimeException('manual_token'); }
+
+        // Validate access to the specific configured account and media before storing the token.
+        $profile = Http::withToken($token)->timeout(10)->get($this->base().'/'.$expected, [
+            'fields' => 'id,username',
+        ])->throw()->json();
+        if ((string) ($profile['id'] ?? '') !== $expected || !filled($profile['username'] ?? null)) {
+            throw new RuntimeException('manual_account');
+        }
+        $data = ['instagram_id' => $expected, 'username' => $profile['username'], 'access_token' => $token,
+            'expires_at' => $expires !== null ? now()->setTimestamp($expires) : null, 'login_mode' => 'unified'];
+        $candidate = new InstagramAccount($data);
+        $this->media($candidate);
+        $this->subscribe($candidate);
+        return $data;
+    }
+
     public function subscribe(InstagramAccount $account): void
     {
         $result = Http::withToken($account->access_token)->timeout(10)->post($this->base($account).'/'.$account->instagram_id.'/subscribed_apps', [

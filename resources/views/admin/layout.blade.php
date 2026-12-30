@@ -533,6 +533,59 @@
     <link rel="stylesheet" href="{{ asset('css/hadeel-brand.css') }}?v=9">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('admin-theme-v3') || 'light'; } catch (e) {}</script>
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('brand/hadeel-dove.svg') }}?v=3">
+<style id="admin-responsive-v2">
+    /* Admin-only responsive layout. Preserve the existing brand and routes. */
+    .main-content { flex: 1 1 0; min-width: 0; max-width: calc(100% - var(--sidebar-width)); }
+    .main-content .page-content { min-width: 0; width: 100%; padding: clamp(14px, 2.4vw, 32px); overflow-wrap: anywhere; }
+    .main-content .topbar { gap: 12px; min-width: 0; flex-wrap: wrap; }
+    .main-content .topbar-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .main-content .topbar-actions, .main-content .page-header-actions { flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .main-content :is(.card,.stat-card,.wp-card,.studio-card,.ia-box,.ig-card,.form-group) { min-width: 0; max-width: 100%; }
+    .main-content :is(.wp-head,.wp-row,.wp-tools,.studio-head,.studio-row,.ia-section-head,.ia-tools) > * { min-width: 0; max-width: 100%; }
+    .main-content :is(.wp-grid,.wp-summary,.wp-slide-grid,.stats-grid,.ia-grid) > * { min-width: 0; overflow-wrap: anywhere; }
+    .main-content .wp-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr)); }
+    .main-content .wp-summary { grid-template-columns: repeat(auto-fit,minmax(min(100%,130px),1fr)); }
+    .main-content .wp-slide-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+    .main-content :is(.table-wrapper,.studio-table,.ia-table-wrap) { max-width: 100%; min-width: 0; overflow-x: auto; }
+    .main-content :is(input:not([type=checkbox]):not([type=radio]),textarea,select,iframe,video,img) { max-width: 100%; }
+    .main-content :is(.wp-day,.wp-card) { scroll-margin-top: 95px; }
+    @media (max-width: 1024px) {
+        html[dir] .main-content { margin: 0; width: 100%; max-width: 100%; min-width: 0; }
+        html[dir] .sidebar { width: min(var(--sidebar-width),calc(100% - 40px)); max-width: 100%; transform: none; visibility: hidden; pointer-events: none; }
+        html[dir] .sidebar.open { transform: none; visibility: visible; pointer-events: auto; }
+        .sidebar-overlay.active { display: block; }
+        .main-content .hamburger { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+        .main-content .topbar { padding: 10px 16px; }
+        .main-content .topbar-title { font-size: 1.05rem; }
+        .main-content .page-header { flex-wrap: wrap; }
+    }
+    @media (max-width: 600px) {
+        .main-content .topbar { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px 10px; padding: 8px 12px; }
+        .main-content .topbar-title { line-height: 1.35; }
+        .main-content .topbar-actions { grid-column: 1 / -1; justify-content: flex-start; gap: 8px; }
+        .main-content .topbar-actions .btn { min-height: 38px; padding: 6px 10px; }
+        .main-content .page-content { padding: 12px; }
+        .main-content :is(.wp,.studio,.ia,.ig) h1 { font-size: clamp(1.45rem,5.6vw,1.9rem); line-height: 1.4; }
+        .main-content :is(.wp-head,.studio-head) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+        .main-content .wp-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,136px),1fr)); gap: 8px; }
+        .main-content .wp-summary { grid-template-columns: repeat(auto-fit,minmax(min(100%,112px),1fr)); gap: 8px; }
+        .main-content .wp-slide-grid { grid-template-columns: minmax(0,1fr); }
+        .main-content :is(.wp-card,.studio-card,.ia-box,.card) { padding: 14px; }
+        .main-content .wp-day { padding: 10px; }
+        .main-content .wp-grid small { font-size: .76rem; }
+        .main-content .wp-card { scroll-margin-top: 126px; }
+        .main-content .wp-tools, .main-content .studio-buttons { gap: 7px; flex-wrap: wrap; }
+        .main-content .wp select { min-height: 40px; }
+        .main-content .form-row { grid-template-columns: minmax(0,1fr); }
+        .main-content .stats-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+        .main-content .stat-card { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 12px; }
+        .main-content .stat-card .stat-icon { flex: 0 0 36px; width: 36px; height: 36px; }
+        .main-content .stat-card .stat-info { flex: 1 1 0; min-width: 0; }
+        .main-content .stat-card .stat-label { white-space: normal; overflow-wrap: anywhere; font-size: .78rem; line-height: 1.4; }
+        .main-content .stat-card .stat-value { font-size: 1.4rem; line-height: 1.2; }
+    }
+</style>
+
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>

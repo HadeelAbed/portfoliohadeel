@@ -9,6 +9,7 @@
         <div><h1>إدارة إنستغرام</h1><p>إرسال الرابط المناسب تلقائيًا للمتابعين من التعليقات والرسائل الخاصة.</p></div>
         <span class="ig-tag">@if($account && $account->subscribed && !$account->tokenExpired()) متصل بـ Meta @else غير جاهز للإرسال @endif</span>
     </header>
+    <div class="ig-actions" style="margin-bottom:20px"><a class="btn btn-primary" href="{{ route('admin.instagram.index', ['tab'=>'analytics']) }}">تحليلات Instagram</a></div>
     @if($errors->any())<div class="ig-errors" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <section class="ig-panel">
         <div class="ig-status"><span class="ig-dot {{ $account && $account->enabled && $account->subscribed && !$account->tokenExpired() ? 'on' : '' }}"></span><h2>@if($account)<bdi dir="ltr">{{ '@'.$account->username }}</bdi>@else ربط حساب إنستغرام @endif</h2></div>
@@ -30,6 +31,20 @@
         @endif
         <details class="ig-details"><summary>روابط إعداد Meta للمطوّر</summary><label class="ig-label" for="igauth">OAuth Redirect URI</label><input id="igauth" class="ig-url" readonly value="{{ $api->redirectUri() }}" onclick="this.select()"><label class="ig-label" for="igwebhook">Webhook Callback URL</label><input id="igwebhook" class="ig-url" readonly value="{{ route('instagram.webhook.verify') }}" onclick="this.select()"><p>الأحداث المطلوبة: comments, messages. يجب أن يكون الرابط عامًا عبر HTTPS.</p></details>
     </section>
+    @if($api->configured() && $api->unified())
+    <section class="ig-panel">
+        <h2>ربط برمز الوصول مباشرة</h2>
+        <p>استخدمي رمز الوصول الذي أنشأتِه من التطبيق نفسه في Meta. سنتحقق من الحساب والصلاحيات والمنشورات واشتراك الأحداث قبل حفظه. يبقى الربط السابق إذا فشل التحقق.</p>
+        <form action="{{ route('admin.instagram.account') }}" method="post" autocomplete="off">
+            @csrf
+            <input type="hidden" name="action" value="import_token">
+            <label class="ig-label" for="ig_manual_token">رمز الوصول (Access Token)</label>
+            <input id="ig_manual_token" type="password" name="access_token" required maxlength="4096" dir="ltr" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+            <div class="ig-actions"><button class="btn btn-primary" type="submit">فحص وحفظ الرمز بأمان</button></div>
+        </form>
+        <p>لا تشاركي الرمز أو تصوّريه. يتم حفظه مشفراً، ولن تتم تفعيل الأتمتة تلقائياً.</p>
+    </section>
+    @endif
     <div class="ig-summary">
         <div class="ig-stat"><strong>{{ $rules->where('enabled', true)->count() }}</strong><span>قواعد مفعلة</span></div>
         <div class="ig-stat"><strong>{{ ($counts['sent'] ?? 0) + ($counts['partial'] ?? 0) }}</strong><span>ردود خاصة مرسلة</span></div>
