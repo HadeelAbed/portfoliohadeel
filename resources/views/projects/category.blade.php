@@ -16,18 +16,18 @@
     <meta name="theme-color" content="#f2efe9" />
     <meta name="application-name" content="هديل عبد أبو صفية | Portfolio" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3" />
-    <link rel="canonical" href="{{ url('/projects/' . $category) }}" />
+    <link rel="canonical" href="{{ url()->current() }}" />
     <link rel="alternate" hreflang="ar" href="{{ url('/projects/' . $category) }}" />
-    <link rel="alternate" hreflang="en" href="{{ url('/projects/' . $category . '?lang=en') }}" />
+    <link rel="alternate" hreflang="en" href="{{ url('/en/projects/' . $category) }}" />
     <link rel="alternate" hreflang="x-default" href="{{ url('/projects/' . $category) }}" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hadeel Abed | Portfolio" />
     <meta property="og:title" content="{{ $catTitle }} | Hadeel Abed" />
     <meta property="og:description" content="{{ $category == 'programming' ? 'Web applications & systems built with Laravel, PHP and MySQL.' : 'Graphic design portfolio — social posts & brand identity.' }}" />
-    <meta property="og:url" content="{{ url('/projects/' . $category) }}" />
-    <meta property="og:locale" content="ar_AR" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="{{ url()->current() }}" />
+    <meta property="og:locale" content="{{ app()->getLocale() == 'en' ? 'en_US' : 'ar_PS' }}" />
+    <meta property="og:locale:alternate" content="{{ app()->getLocale() == 'en' ? 'ar_PS' : 'en_US' }}" />
     <meta property="og:image" content="{{ $ogImage }}" />
     <meta property="og:image:secure_url" content="{{ $ogImage }}" />
     <meta property="og:image:type" content="image/jpeg" />

@@ -26,7 +26,7 @@
     <meta name="application-name" content="هديل عبد أبو صفية | Portfolio" />
     <meta name="apple-mobile-web-app-title" content="هديل عبد أبو صفية" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3" />
-    <link rel="canonical" href="{{ url('/') }}" />
+    <link rel="canonical" href="{{ url()->current() }}" />
     <link rel="alternate" hreflang="ar" href="{{ url('/') }}" />
     <link rel="alternate" hreflang="en" href="{{ url('/en') }}" />
     <link rel="alternate" hreflang="x-default" href="{{ url('/') }}" />
@@ -35,9 +35,9 @@
     <meta property="og:site_name" content="Hadeel Abed | Portfolio" />
     <meta property="og:title" content="هديل عبد أبو صفية — مطورة ويب ومصممة جرافيك" />
     <meta property="og:description" content="أبني تطبيقات ويب متكاملة وتصاميم بصرية تترك أثرًا — Laravel، PHP، MySQL، UI/UX، تصميم جرافيك. من الفكرة حتى الإطلاق." />
-    <meta property="og:url" content="{{ url('/') }}" />
-    <meta property="og:locale" content="ar_AR" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="{{ url()->current() }}" />
+    <meta property="og:locale" content="{{ app()->getLocale() == 'en' ? 'en_US' : 'ar_PS' }}" />
+    <meta property="og:locale:alternate" content="{{ app()->getLocale() == 'en' ? 'ar_PS' : 'en_US' }}" />
     <meta property="og:image" content="{{ $ogImage }}" />
     <meta property="og:image:secure_url" content="{{ $ogImage }}" />
     <meta property="og:image:type" content="image/jpeg" />
